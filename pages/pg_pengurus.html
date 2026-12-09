@@ -1,0 +1,837 @@
+<div id="page-pengurus" class="page-content">
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Susunan Pengurus RT</h2>
+    <p class="text-xs text-gray-500 mt-0.5">Daftar struktur organisasi, masa bakti, dan kontak pengurus RT</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR TERSENDIRI ── -->
+  <div class="page-action-toolbar p-4 rounded-2xl mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="openModalKelolaJabatan()" class="btn btn-secondary text-xs sm:text-sm font-semibold shadow-xs cursor-pointer" id="btn-kelola-jabatan">
+        <i class="fa fa-sitemap mr-1 text-indigo-600"></i> Kelola Jabatan
+      </button>
+      <button type="button" onclick="eksporPengurusPDF()" class="btn btn-secondary text-xs sm:text-sm font-semibold shadow-xs cursor-pointer" id="btn-ekspor-pengurus-pdf">
+        <i class="fa fa-file-pdf mr-1 text-rose-600"></i> Ekspor PDF
+      </button>
+      <button onclick="openModalTambahPengurus()" class="btn btn-primary shadow-sm cursor-pointer" id="btn-tambah-pengurus">
+        <i class="fa fa-user-plus mr-1"></i> Tambah Pengurus
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter & Search -->
+  <div class="card p-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="relative">
+        <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+        <input type="text" id="filter-pengurus-search" oninput="filterPengurusTable()" placeholder="Cari nama atau jabatan..." class="form-input pl-9 text-xs">
+      </div>
+      <div>
+        <select id="filter-pengurus-status" onchange="filterPengurusTable()" class="form-input text-xs">
+          <option value="Semua">Semua Status</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Tidak Aktif">Tidak Aktif</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-pengurus-jabatan" onchange="filterPengurusTable()" class="form-input text-xs">
+          <option value="Semua">Semua Jabatan</option>
+          <option value="Ketua RT">Ketua RT</option>
+          <option value="Wakil Ketua RT">Wakil Ketua RT</option>
+          <option value="Sekretaris">Sekretaris</option>
+          <option value="Bendahara">Bendahara</option>
+          <option value="Seksi Keamanan">Seksi Keamanan</option>
+          <option value="Seksi Kebersihan">Seksi Kebersihan</option>
+          <option value="Seksi Sosial">Seksi Sosial</option>
+          <option value="Seksi Pemuda / Karang Taruna">Seksi Pemuda</option>
+          <option value="Seksi Rohani">Seksi Rohani</option>
+          <option value="Humas">Humas</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Pengurus -->
+  <div class="card p-0 overflow-hidden">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama & Jabatan</th>
+            <th>Alamat & No HP</th>
+            <th>Status</th>
+            <th class="text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-pengurus">
+          <tr><td colspan="4" class="text-center py-10"><div class="spinner"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal 1: Tambah/Edit Pengurus -->
+  <div id="modal-pengurus" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-base" id="modal-pengurus-title">Tambah Pengurus RT</h3>
+        <button type="button" onclick="closeModal('modal-pengurus')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="form-pengurus-id">
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Jabatan Pengurus <span class="required text-red-500">*</span></label>
+          <select id="form-pengurus-jabatan" class="form-input w-full text-sm border border-gray-300 rounded-lg px-3 py-2">
+            <option value="Ketua RT">Ketua RT</option>
+            <option value="Wakil Ketua RT">Wakil Ketua RT</option>
+            <option value="Sekretaris">Sekretaris</option>
+            <option value="Bendahara">Bendahara</option>
+            <option value="Seksi Keamanan">Seksi Keamanan</option>
+            <option value="Seksi Kebersihan">Seksi Kebersihan</option>
+            <option value="Seksi Sosial">Seksi Sosial</option>
+            <option value="Seksi Pemuda / Karang Taruna">Seksi Pemuda / Karang Taruna</option>
+            <option value="Seksi Rohani">Seksi Rohani</option>
+            <option value="Humas">Humas</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Pengurus (Pilih dari Warga) <span class="required text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="form-pengurus-nama" placeholder="Ketik nama atau klik Cari Warga..." class="form-input flex-1 text-sm border border-gray-300 rounded-lg px-3 py-2 font-medium text-gray-800">
+            <input type="hidden" id="form-pengurus-warga">
+            <button type="button" onclick="openModalCariWargaPengurus()" class="px-3.5 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0">
+              <i class="fa fa-search text-teal-600"></i> Cari Warga
+            </button>
+          </div>
+          <p id="form-pengurus-warga-info" class="text-xs text-teal-700 mt-1.5 hidden"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">No. Telepon / WA</label>
+            <input type="text" id="form-pengurus-telp" placeholder="08xxxxxxxxxx" class="form-input w-full text-sm border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Status Keaktifan</label>
+            <select id="form-pengurus-status" class="form-input w-full text-sm border border-gray-300 rounded-lg px-3 py-2">
+              <option value="Aktif">Aktif</option>
+              <option value="Tidak Aktif">Tidak Aktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Periode Mulai</label>
+            <input type="text" id="form-pengurus-mulai" placeholder="Contoh: 2024 atau 01/01/2024" class="form-input w-full text-sm border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Periode Akhir</label>
+            <input type="text" id="form-pengurus-akhir" placeholder="Contoh: 2026 atau 31/12/2026" class="form-input w-full text-sm border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-pengurus')" class="btn btn-secondary cursor-pointer">Batal</button>
+        <button type="button" onclick="simpanPengurus()" class="btn btn-primary cursor-pointer flex items-center gap-1.5" id="btn-save-pengurus">
+          <i class="fa fa-save"></i> Simpan Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 2: Pop-Up Pencarian Warga (KK & Anggota) -->
+  <div id="modal-cari-warga-pengurus" style="display: none;" class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-users text-teal-600"></i>
+            <span>Pilih Warga (Kepala / Anggota Keluarga)</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Pengurus RT dapat dipilih dari Kepala Keluarga maupun Anggota Keluarga</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-warga-pengurus')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <!-- Filter Pencarian & Kategori Tab -->
+      <div class="p-4 border-b border-gray-100 bg-white space-y-3">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+          <input type="text" id="cari-warga-pengurus-input" oninput="filterCariWargaPengurus()" placeholder="Cari nama warga, NIK, nomor rumah, atau nama KK..." class="form-input pl-9 text-xs w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" id="tab-warga-semua" onclick="setKategoriWargaPengurus('Semua')" class="px-3 py-1 rounded-full font-semibold bg-teal-600 text-white cursor-pointer transition">
+            Semua Warga (<span id="count-semua-warga">0</span>)
+          </button>
+          <button type="button" id="tab-warga-kk" onclick="setKategoriWargaPengurus('Kepala Keluarga')" class="px-3 py-1 rounded-full font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+            <i class="fa fa-crown text-amber-500 mr-1"></i> Kepala Keluarga (<span id="count-kk-warga">0</span>)
+          </button>
+          <button type="button" id="tab-warga-anggota" onclick="setKategoriWargaPengurus('Anggota Keluarga')" class="px-3 py-1 rounded-full font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+            <i class="fa fa-user-group text-blue-500 mr-1"></i> Anggota Keluarga (<span id="count-anggota-warga">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- List Warga -->
+      <div class="overflow-y-auto p-4 flex-1">
+        <div id="cari-warga-pengurus-list" class="space-y-2">
+          <div class="text-center py-10 text-gray-400">
+            <div class="spinner mb-2"></div>
+            <p class="text-xs">Memuat data warga...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-warga-pengurus')" class="btn btn-secondary text-xs cursor-pointer">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Kelola Jenis Jabatan Pengurus -->
+  <div id="modal-kelola-jabatan" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-sitemap text-indigo-600"></i> Kelola Jenis Jabatan
+          </h3>
+          <p class="text-[11px] text-gray-500">Tambah atau hapus daftar jabatan pengurus RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-kelola-jabatan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 flex gap-2">
+        <input type="text" id="input-jabatan-baru" placeholder="Nama jabatan baru..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahJabatanBaru();}">
+        <button type="button" onclick="tambahJabatanBaru()" class="btn btn-primary text-xs px-3 py-2 cursor-pointer whitespace-nowrap">
+          <i class="fa fa-plus mr-1"></i> Tambah
+        </button>
+      </div>
+
+      <div id="list-kelola-jabatan" class="p-4 overflow-y-auto flex-1 space-y-2 text-xs">
+        <!-- Render dinamis daftar jabatan -->
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-kelola-jabatan')" class="btn btn-secondary text-xs cursor-pointer">Batal</button>
+        <button type="button" id="btn-simpan-jabatan" onclick="simpanKelolaJabatan()" class="btn btn-primary text-xs cursor-pointer">
+          <i class="fa fa-save mr-1"></i> Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Pratinjau Ekspor PDF Pengurus -->
+  <div id="modal-pdf-pengurus" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-4xl h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+          <i class="fa fa-file-pdf text-rose-600"></i> Pratinjau Susunan Pengurus RT (PDF)
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-unduh-pdf-pengurus" onclick="unduhPDFPengurus()" class="btn btn-sm btn-secondary text-xs hidden items-center gap-1 cursor-pointer">
+            <i class="fa fa-download text-teal-600"></i> Unduh PDF
+          </button>
+          <button type="button" onclick="cetakIframePDFPengurus()" class="btn btn-sm btn-primary text-xs flex items-center gap-1 cursor-pointer">
+            <i class="fa fa-print"></i> Cetak Dokumen
+          </button>
+          <button type="button" onclick="closeModal('modal-pdf-pengurus')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+        </div>
+      </div>
+      <div class="flex-1 bg-gray-100 p-2 overflow-hidden">
+        <iframe id="iframe-pdf-pengurus" class="w-full h-full bg-white rounded-lg border border-gray-200"></iframe>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// â”€â”€ Universal Modal Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+window.openModal = window.openModal || function(id) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.classList.remove('hidden');
+    el.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+};
+
+window.closeModal = window.closeModal || function(id) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+};
+
+// â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+var dataPengurusRaw = [];
+var listWargaDanAnggota = [];
+var kategoriWargaAktif = 'Semua';
+
+function initPengurusPage() {
+  if (typeof hasAccess === 'function' && !hasAccess('pengurus', 'add')) {
+    safeHide('btn-tambah-pengurus');
+  }
+  loadDaftarJabatanPengurus();
+  loadWargaDanAnggotaForPengurus();
+  loadPengurusData();
+}
+
+function loadWargaDanAnggotaForPengurus() {
+  if (typeof google !== 'undefined' && google.script) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        try {
+          var r = JSON.parse(res);
+          if (r.success) {
+            listWargaDanAnggota = r.data || [];
+            updateWargaCounts();
+          }
+        } catch(e) {}
+      })
+      .withFailureHandler(function(e) { console.error('Gagal memuat warga:', e); })
+      .getWargaDanAnggotaList();
+  }
+}
+
+function updateWargaCounts() {
+  var total = listWargaDanAnggota.length;
+  var countKK = listWargaDanAnggota.filter(function(w) { return w.tipe === 'Kepala Keluarga'; }).length;
+  var countAngg = total - countKK;
+
+  var elTotal = document.getElementById('count-semua-warga');
+  var elKK = document.getElementById('count-kk-warga');
+  var elAngg = document.getElementById('count-anggota-warga');
+  if (elTotal) elTotal.textContent = total;
+  if (elKK)    elKK.textContent = countKK;
+  if (elAngg)  elAngg.textContent = countAngg;
+}
+
+// â”€â”€ POP-UP CARI WARGA UNTUK PENGURUS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function openModalCariWargaPengurus() {
+  var inp = document.getElementById('cari-warga-pengurus-input');
+  if (inp) inp.value = '';
+  kategoriWargaAktif = 'Semua';
+  updateKategoriTabUI();
+
+  if (listWargaDanAnggota.length === 0) {
+    loadWargaDanAnggotaForPengurus();
+  }
+  renderCariWargaPengurusList(listWargaDanAnggota);
+  openModal('modal-cari-warga-pengurus');
+
+  setTimeout(function() {
+    var searchEl = document.getElementById('cari-warga-pengurus-input');
+    if (searchEl) searchEl.focus();
+  }, 100);
+}
+
+function setKategoriWargaPengurus(kat) {
+  kategoriWargaAktif = kat;
+  updateKategoriTabUI();
+  filterCariWargaPengurus();
+}
+
+function updateKategoriTabUI() {
+  var tabSemua = document.getElementById('tab-warga-semua');
+  var tabKK    = document.getElementById('tab-warga-kk');
+  var tabAngg  = document.getElementById('tab-warga-anggota');
+
+  [tabSemua, tabKK, tabAngg].forEach(function(el) {
+    if (el) {
+      el.classList.remove('bg-teal-600', 'text-white');
+      el.classList.add('bg-gray-100', 'text-gray-600');
+    }
+  });
+
+  if (kategoriWargaAktif === 'Kepala Keluarga' && tabKK) {
+    tabKK.classList.add('bg-teal-600', 'text-white');
+    tabKK.classList.remove('bg-gray-100', 'text-gray-600');
+  } else if (kategoriWargaAktif === 'Anggota Keluarga' && tabAngg) {
+    tabAngg.classList.add('bg-teal-600', 'text-white');
+    tabAngg.classList.remove('bg-gray-100', 'text-gray-600');
+  } else if (tabSemua) {
+    tabSemua.classList.add('bg-teal-600', 'text-white');
+    tabSemua.classList.remove('bg-gray-100', 'text-gray-600');
+  }
+}
+
+function filterCariWargaPengurus() {
+  var q = (document.getElementById('cari-warga-pengurus-input') ? document.getElementById('cari-warga-pengurus-input').value : '').toLowerCase().trim();
+
+  var filtered = listWargaDanAnggota.filter(function(w) {
+    // Filter Kategori
+    var matchKat = true;
+    if (kategoriWargaAktif === 'Kepala Keluarga') {
+      matchKat = (w.tipe === 'Kepala Keluarga');
+    } else if (kategoriWargaAktif === 'Anggota Keluarga') {
+      matchKat = (w.tipe !== 'Kepala Keluarga');
+    }
+
+    // Filter Kata Kunci
+    var matchQ = !q ||
+      (w.nama && w.nama.toLowerCase().includes(q)) ||
+      (w.nik && w.nik.toLowerCase().includes(q)) ||
+      (w.nama_kk && w.nama_kk.toLowerCase().includes(q)) ||
+      (w.no_rumah && w.no_rumah.toLowerCase().includes(q)) ||
+      (w.alamat && w.alamat.toLowerCase().includes(q));
+
+    return matchKat && matchQ;
+  });
+
+  renderCariWargaPengurusList(filtered);
+}
+
+function renderCariWargaPengurusList(list) {
+  var container = document.getElementById('cari-warga-pengurus-list');
+  if (!container) return;
+
+  if (!list || list.length === 0) {
+    container.innerHTML =
+      '<div class="text-center py-10 text-gray-400">' +
+      '<i class="fa fa-user-slash text-3xl mb-2 block"></i>' +
+      '<p class="text-xs">Tidak ditemukan warga yang cocok dengan pencarian.</p>' +
+      '</div>';
+    return;
+  }
+
+  var html = '';
+  list.forEach(function(w) {
+    var isKK = (w.tipe === 'Kepala Keluarga');
+
+    // Badge status warga: Kepala Keluarga vs Anggota
+    var badgeTipe = isKK
+      ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full"><i class="fa fa-crown text-[10px]"></i> Kepala Keluarga</span>'
+      : '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-100 px-2.5 py-0.5 rounded-full"><i class="fa fa-user text-[10px]"></i> ' + esc(w.tipe) + '</span>';
+
+    var avatarIcon = isKK
+      ? '<div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm flex-shrink-0"><i class="fa fa-user-tie"></i></div>'
+      : '<div class="w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm flex-shrink-0"><i class="fa fa-user"></i></div>';
+
+    html += '<div class="flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:border-teal-400 hover:bg-teal-50/40 transition gap-3">';
+    html += '  <div class="flex items-center gap-3 min-w-0 flex-1">';
+    html +=      avatarIcon;
+    html += '    <div class="min-w-0 flex-1">';
+    html += '      <div class="font-bold text-sm text-gray-800 flex items-center gap-2 flex-wrap">' +
+                     '<span class="truncate">' + esc(w.nama) + '</span>' + badgeTipe + '</div>';
+    html += '      <div class="text-xs text-gray-500 flex flex-wrap gap-x-2 gap-y-0.5 mt-1">';
+    if (!isKK) {
+      html += '      <span class="text-teal-700 font-medium"><i class="fa fa-house text-[10px]"></i> KK: ' + esc(w.nama_kk) + '</span>';
+      html += '      <span>&bull;</span>';
+    }
+    if (w.no_rumah) {
+      html += '      <span>Rumah: <strong>' + esc(w.no_rumah) + '</strong></span>';
+      html += '      <span>&bull;</span>';
+    }
+    if (w.nik) {
+      html += '      <span class="font-mono text-gray-600">NIK: ' + esc(w.nik) + '</span>';
+      html += '      <span>&bull;</span>';
+    }
+    html += '        <span class="truncate max-w-xs">' + esc(w.alamat || '-') + '</span>';
+    html += '      </div>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <button type="button" onclick="pilihWargaPengurus(\'' + esc(w.id) + '\')" ' +
+            '    class="px-3.5 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm transition flex-shrink-0 cursor-pointer flex items-center gap-1">' +
+            '    <i class="fa fa-check"></i> Pilih' +
+            '  </button>';
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+function pilihWargaPengurus(idWarga) {
+  var w = listWargaDanAnggota.find(function(item) { return item.id === idWarga; });
+  if (w) {
+    safeVal('form-pengurus-nama', w.nama);
+    safeVal('form-pengurus-warga', w.id_kk || '');
+    if (w.no_telp && !safeVal('form-pengurus-telp')) {
+      safeVal('form-pengurus-telp', w.no_telp);
+    }
+
+    var infoEl = document.getElementById('form-pengurus-warga-info');
+    if (infoEl) {
+      infoEl.classList.remove('hidden');
+      infoEl.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Terpilih: <strong>' + esc(w.nama) + '</strong> (' + esc(w.tipe) + ') &bull; KK: ' + esc(w.nama_kk);
+    }
+  }
+  closeModal('modal-cari-warga-pengurus');
+}
+
+// â”€â”€ CRUD PENGURUS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function loadPengurusData() {
+  showTableLoading('tbody-pengurus', 4);
+  google.script.run
+    .withSuccessHandler(function(res) {
+      try {
+        var r = JSON.parse(res);
+        if (r.success) {
+          dataPengurusRaw = r.data || [];
+          renderPengurusTable(dataPengurusRaw);
+        } else {
+          showTableEmpty('tbody-pengurus', 4, r.message || 'Gagal memuat pengurus');
+        }
+      } catch(e) {
+        showTableEmpty('tbody-pengurus', 4, 'Terjadi kesalahan format data: ' + (e && e.message ? e.message : e));
+      }
+    })
+    .withFailureHandler(function(err) {
+      showTableEmpty('tbody-pengurus', 4, 'Gagal koneksi: ' + err.message);
+    })
+    .getAllPengurus();
+}
+
+function renderPengurusTable(list) {
+  var tbody = document.getElementById('tbody-pengurus');
+  if (!tbody) return;
+  if (!list || list.length === 0) {
+    showTableEmpty('tbody-pengurus', 4, 'Belum ada data pengurus RT');
+    return;
+  }
+
+  var canEdit = typeof hasAccess === 'function' ? hasAccess('pengurus', 'edit') : true;
+  var canDelete = typeof hasAccess === 'function' ? hasAccess('pengurus', 'delete') : true;
+
+  tbody.innerHTML = list.map(function(item) {
+    var badgeClass = item.Status === 'Aktif' ? 'badge-green' : 'badge-red';
+    var rawTelp = (item.No_Telp !== null && item.No_Telp !== undefined) ? String(item.No_Telp).trim() : '';
+    var cleanTelp = rawTelp.replace(/\D/g, '');
+    var telpDisplay = cleanTelp
+      ? '<a href="https://wa.me/' + cleanTelp + '" target="_blank" class="text-teal-700 hover:underline inline-flex items-center gap-1 text-xs mt-0.5"><i class="fab fa-whatsapp text-emerald-600"></i> ' + esc(rawTelp) + '</a>'
+      : (rawTelp ? ('<span class="text-xs text-gray-600">' + esc(rawTelp) + '</span>') : '<span class="text-xs text-gray-400">-</span>');
+    var rumahDisplay = esc(item.No_Rumah || item.Alamat || '-');
+
+    var aksiBtns = '';
+    if (canEdit) {
+      aksiBtns += '<button onclick="editPengurus(\'' + item.ID_Pengurus + '\')" class="btn btn-sm btn-secondary text-blue-600 hover:text-blue-800 cursor-pointer" title="Edit"><i class="fa fa-edit"></i></button> ';
+    }
+    if (canDelete) {
+      aksiBtns += '<button onclick="hapusPengurus(\'' + item.ID_Pengurus + '\', \'' + esc(item.Nama) + '\')" class="btn btn-sm btn-secondary text-red-600 hover:text-red-800 cursor-pointer" title="Hapus"><i class="fa fa-trash"></i></button>';
+    }
+    if (!aksiBtns) aksiBtns = '<span class="text-xs text-gray-400">-</span>';
+
+    return '<tr>' +
+           '<td><div class="font-semibold text-gray-800">' + esc(item.Nama) + '</div><div class="text-xs text-teal-700 font-medium mt-0.5">' + esc(item.Jabatan) + '</div></td>' +
+           '<td><div class="text-xs font-medium text-gray-700">' + rumahDisplay + '</div><div>' + telpDisplay + '</div></td>' +
+           '<td><span class="badge ' + badgeClass + '">' + (item.Status || 'Aktif') + '</span></td>' +
+           '<td class="text-center whitespace-nowrap">' + aksiBtns + '</td>' +
+           '</tr>';
+  }).join('');
+}
+
+function filterPengurusTable() {
+  var q = (safeVal('filter-pengurus-search') || '').toLowerCase();
+  var st = safeVal('filter-pengurus-status');
+  var jb = safeVal('filter-pengurus-jabatan');
+
+  var filtered = dataPengurusRaw.filter(function(item) {
+    var matchQ = !q || (item.Nama && item.Nama.toLowerCase().includes(q)) || (item.Jabatan && item.Jabatan.toLowerCase().includes(q));
+    var matchSt = st === 'Semua' || item.Status === st;
+    var matchJb = jb === 'Semua' || item.Jabatan === jb;
+    return matchQ && matchSt && matchJb;
+  });
+
+  renderPengurusTable(filtered);
+}
+
+function openModalTambahPengurus() {
+  safeText('modal-pengurus-title', 'Tambah Pengurus RT');
+  safeVal('form-pengurus-id', '');
+  safeVal('form-pengurus-jabatan', 'Ketua RT');
+  safeVal('form-pengurus-nama', '');
+  safeVal('form-pengurus-warga', '');
+  safeVal('form-pengurus-telp', '');
+  safeVal('form-pengurus-status', 'Aktif');
+
+  var infoEl = document.getElementById('form-pengurus-warga-info');
+  if (infoEl) { infoEl.classList.add('hidden'); infoEl.textContent = ''; }
+
+  var curYear = new Date().getFullYear();
+  safeVal('form-pengurus-mulai', String(curYear));
+  safeVal('form-pengurus-akhir', String(curYear + 3));
+  openModal('modal-pengurus');
+}
+
+function editPengurus(id) {
+  var item = dataPengurusRaw.find(function(p) { return p.ID_Pengurus === id; });
+  if (!item) return;
+
+  safeText('modal-pengurus-title', 'Edit Pengurus: ' + item.Nama);
+  safeVal('form-pengurus-id', item.ID_Pengurus);
+  safeVal('form-pengurus-jabatan', item.Jabatan);
+  safeVal('form-pengurus-nama', item.Nama);
+  safeVal('form-pengurus-warga', item.ID_KK || '');
+  safeVal('form-pengurus-telp', item.No_Telp || '');
+  safeVal('form-pengurus-status', item.Status || 'Aktif');
+  safeVal('form-pengurus-mulai', item.Periode_Mulai || '');
+  safeVal('form-pengurus-akhir', item.Periode_Akhir || '');
+
+  var infoEl = document.getElementById('form-pengurus-warga-info');
+  if (infoEl) {
+    if (item.ID_KK) {
+      infoEl.classList.remove('hidden');
+      infoEl.innerHTML = '<i class="fa fa-info-circle mr-1"></i> ID Warga / KK Terkait: ' + esc(item.ID_KK);
+    } else {
+      infoEl.classList.add('hidden');
+    }
+  }
+
+  openModal('modal-pengurus');
+}
+
+function simpanPengurus() {
+  var id = safeVal('form-pengurus-id');
+  var nama = safeVal('form-pengurus-nama').trim();
+  var jabatan = safeVal('form-pengurus-jabatan');
+  var idKK = safeVal('form-pengurus-warga');
+  var telp = safeVal('form-pengurus-telp').trim();
+  var status = safeVal('form-pengurus-status');
+  var mulai = safeVal('form-pengurus-mulai').trim();
+  var akhir = safeVal('form-pengurus-akhir').trim();
+
+  if (!nama) { showToast('Nama pengurus wajib diisi', 'error'); return; }
+
+  var payload = {
+    Nama: nama,
+    Jabatan: jabatan,
+    ID_KK: idKK,
+    No_Telp: telp,
+    Status: status,
+    Periode_Mulai: mulai,
+    Periode_Akhir: akhir
+  };
+
+  var btn = document.getElementById('btn-save-pengurus');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Menyimpan...'; }
+
+  var runner = id
+    ? google.script.run.withSuccessHandler(onSaved).withFailureHandler(onError).updatePengurus(id, payload)
+    : google.script.run.withSuccessHandler(onSaved).withFailureHandler(onError).addPengurus(payload);
+
+  function onSaved(res) {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-save"></i> Simpan Data'; }
+    try {
+      var r = JSON.parse(res);
+      showToast(r.message, r.success ? 'success' : 'error');
+      if (r.success) {
+        closeModal('modal-pengurus');
+        loadPengurusData();
+      }
+    } catch(e) { showToast('Respon server error', 'error'); }
+  }
+
+  function onError(err) {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-save"></i> Simpan Data'; }
+    showToast(err.message, 'error');
+  }
+}
+
+function hapusPengurus(id, nama) {
+  var msg = 'Hapus pengurus ' + nama + '?';
+  if (typeof confirmDelete === 'function') {
+    confirmDelete(msg, function() { executeDeletePengurus(id); });
+  } else {
+    if (confirm(msg)) executeDeletePengurus(id);
+  }
+}
+
+function executeDeletePengurus(id) {
+  google.script.run
+    .withSuccessHandler(function(res) {
+      try {
+        var r = JSON.parse(res);
+        showToast(r.message, r.success ? 'success' : 'error');
+        if (r.success) loadPengurusData();
+      } catch(e) {}
+    })
+    .withFailureHandler(function(err) { showToast(err.message, 'error'); })
+    .deletePengurus(id);
+}
+
+function esc(s) {
+  if (!s && s !== 0) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Kelola Jenis Jabatan & Ekspor PDF ────────────────────────
+var _daftarJabatanList = [
+  'Ketua RT', 'Wakil Ketua RT', 'Sekretaris', 'Bendahara',
+  'Seksi Keamanan', 'Seksi Kebersihan', 'Seksi Sosial',
+  'Seksi Pemuda / Karang Taruna', 'Seksi Rohani', 'Seksi Tabungan', 'Humas', 'Lainnya'
+];
+var _editJabatanDraft = [];
+var _pdfPengurusBase64 = '';
+var _pdfPengurusFilename = 'Susunan_Pengurus_RT.pdf';
+
+function loadDaftarJabatanPengurus() {
+  if (typeof google === 'undefined' || !google.script || !google.script.run) {
+    syncDropdownJabatanPengurus();
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(function(res) {
+      try {
+        var r = JSON.parse(res);
+        if (r && r.success && Array.isArray(r.data) && r.data.length > 0) {
+          _daftarJabatanList = r.data;
+        }
+      } catch(e) {}
+      syncDropdownJabatanPengurus();
+    })
+    .withFailureHandler(function() { syncDropdownJabatanPengurus(); })
+    .getDaftarJabatanPengurus();
+}
+
+function syncDropdownJabatanPengurus() {
+  var selFilter = document.getElementById('filter-pengurus-jabatan');
+  var selForm = document.getElementById('form-pengurus-jabatan');
+  if (selFilter) {
+    var curF = selFilter.value || 'Semua';
+    selFilter.innerHTML = '<option value="Semua">Semua Jabatan</option>' +
+      _daftarJabatanList.map(function(j) { return '<option value="' + esc(j) + '">' + esc(j) + '</option>'; }).join('');
+    selFilter.value = curF;
+  }
+  if (selForm) {
+    var curV = selForm.value;
+    selForm.innerHTML = _daftarJabatanList.map(function(j) { return '<option value="' + esc(j) + '">' + esc(j) + '</option>'; }).join('');
+    if (curV && _daftarJabatanList.indexOf(curV) !== -1) selForm.value = curV;
+  }
+}
+
+function openModalKelolaJabatan() {
+  _editJabatanDraft = _daftarJabatanList.slice();
+  var inp = document.getElementById('input-jabatan-baru');
+  if (inp) inp.value = '';
+  renderKelolaJabatanList();
+  openModal('modal-kelola-jabatan');
+}
+
+function renderKelolaJabatanList() {
+  var container = document.getElementById('list-kelola-jabatan');
+  if (!container) return;
+  if (!_editJabatanDraft || _editJabatanDraft.length === 0) {
+    container.innerHTML = '<div class="text-center py-6 text-gray-400 italic">Belum ada daftar jabatan.</div>';
+    return;
+  }
+  container.innerHTML = _editJabatanDraft.map(function(j, idx) {
+    return '<div class="flex items-center justify-between gap-2 p-2 bg-gray-50 rounded-lg border border-gray-200">' +
+             '<span class="font-medium text-gray-800">' + esc(j) + '</span>' +
+             '<button type="button" onclick="hapusJabatanItem(' + idx + ')" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="Hapus Jabatan"><i class="fa fa-trash text-xs"></i></button>' +
+           '</div>';
+  }).join('');
+}
+
+function tambahJabatanBaru() {
+  var inp = document.getElementById('input-jabatan-baru');
+  var val = inp ? inp.value.trim() : '';
+  if (!val) return showToast('Masukkan nama jabatan terlebih dahulu', 'warning');
+  if (_editJabatanDraft.indexOf(val) !== -1) return showToast('Jabatan tersebut sudah ada dalam daftar', 'warning');
+  _editJabatanDraft.push(val);
+  if (inp) inp.value = '';
+  renderKelolaJabatanList();
+}
+
+function hapusJabatanItem(idx) {
+  _editJabatanDraft.splice(idx, 1);
+  renderKelolaJabatanList();
+}
+
+function simpanKelolaJabatan() {
+  if (!_editJabatanDraft || _editJabatanDraft.length === 0) {
+    return showToast('Daftar jabatan tidak boleh kosong', 'warning');
+  }
+  var btn = document.getElementById('btn-simpan-jabatan');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Menyimpan...'; }
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-save mr-1"></i> Simpan Perubahan'; }
+      try {
+        var r = JSON.parse(res);
+        showToast(r.message, r.success ? 'success' : 'error');
+        if (r.success) {
+          _daftarJabatanList = r.data || _editJabatanDraft.slice();
+          syncDropdownJabatanPengurus();
+          closeModal('modal-kelola-jabatan');
+        }
+      } catch(e) { showToast('Respon server error', 'error'); }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-save mr-1"></i> Simpan Perubahan'; }
+      showToast(err.message || 'Gagal menyimpan daftar jabatan', 'error');
+    })
+    .simpanDaftarJabatanPengurus(_editJabatanDraft);
+}
+
+function eksporPengurusPDF() {
+  var btn = document.getElementById('btn-ekspor-pengurus-pdf');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Menyiapkan...'; }
+
+  var filter = {
+    status: safeVal('filter-pengurus-status') || 'Semua',
+    jabatan: safeVal('filter-pengurus-jabatan') || 'Semua',
+    search: safeVal('filter-pengurus-search') || ''
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-file-pdf mr-1 text-rose-600"></i> Ekspor PDF'; }
+      try {
+        var r = JSON.parse(res);
+        if (!r.success) return showToast(r.message || 'Gagal mengekspor PDF', 'error');
+        _pdfPengurusBase64 = (r.data && r.data.base64) || '';
+        _pdfPengurusFilename = (r.data && r.data.filename) || 'Susunan_Pengurus_RT.pdf';
+
+        var btnUnduh = document.getElementById('btn-unduh-pdf-pengurus');
+        if (btnUnduh) {
+          if (_pdfPengurusBase64) { btnUnduh.classList.remove('hidden'); btnUnduh.classList.add('flex'); }
+          else { btnUnduh.classList.add('hidden'); btnUnduh.classList.remove('flex'); }
+        }
+
+        var iframe = document.getElementById('iframe-pdf-pengurus');
+        if (iframe && r.data && r.data.html) {
+          iframe.srcdoc = r.data.html;
+        }
+        openModal('modal-pdf-pengurus');
+      } catch(e) {
+        showToast('Gagal memproses pratinjau PDF', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-file-pdf mr-1 text-rose-600"></i> Ekspor PDF'; }
+      showToast(err.message || 'Gagal mengekspor PDF', 'error');
+    })
+    .exportPengurusPDF(filter);
+}
+
+function unduhPDFPengurus() {
+  if (!_pdfPengurusBase64) return;
+  var a = document.createElement('a');
+  a.href = _pdfPengurusBase64;
+  a.download = _pdfPengurusFilename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function cetakIframePDFPengurus() {
+  var iframe = document.getElementById('iframe-pdf-pengurus');
+  if (iframe && iframe.contentWindow) {
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+  }
+}
+
+// ── Inisialisasi Otomatis ────────────────────────────────────
+initPengurusPage();
+</script>

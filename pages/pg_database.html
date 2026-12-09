@@ -1,0 +1,668 @@
+<div id="page-database" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="p-2 bg-emerald-50 text-emerald-600 rounded-xl text-lg font-bold">
+            <i class="fa fa-database"></i>
+          </span>
+          <div>
+            <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Manajemen Database & Backup</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Fasilitas Clear Cache, Backup Database (Text/CSV), Upload/Restore Data, dan Inisialisasi Sistem</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="db-user-role-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+          <i class="fa fa-user-shield mr-1"></i> Role: <span id="db-user-role-text">Memuat...</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GRID KARTU KONTROL DATABASE ── -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- ── KARTU 1: FASILITAS CLEAR CACHE ── -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+              <i class="fa fa-broom"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-800 text-sm">Pembersihan Cache Sistem</h3>
+              <p class="text-[11px] text-gray-500">Refresh memori lokal browser & cache server</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            Performa & Sync
+          </span>
+        </div>
+
+        <p class="text-xs text-gray-600 leading-relaxed mb-4">
+          Gunakan fasilitas ini jika terjadi kendala tampilan tidak terupdate, perubahan formula spreadsheet belum muncul, atau setelah melakukan update data besar. Cache RAM server dan session browser akan disegarkan seketika tanpa mengeluarkan Anda dari sesi login.
+        </p>
+
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 space-y-1 mb-4">
+          <div class="flex items-center gap-1.5 font-semibold">
+            <i class="fa fa-check-circle text-amber-600"></i>
+            <span>Membersihkan chunk cache HTML di server Google Apps Script</span>
+          </div>
+          <div class="flex items-center gap-1.5 font-semibold">
+            <i class="fa fa-check-circle text-amber-600"></i>
+            <span>Mereset sessionStorage & memori cache halaman di browser</span>
+          </div>
+          <div class="flex items-center gap-1.5 font-semibold">
+            <i class="fa fa-check-circle text-amber-600"></i>
+            <span>Memaksa browser meminta data termutakhir dari spreadsheet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button type="button" onclick="bukaModalClearCache()" class="btn btn-warning w-full py-2.5 flex items-center justify-center gap-2 text-xs font-bold shadow-xs cursor-pointer">
+          <i class="fa fa-broom text-sm"></i> Bersihkan Seluruh Cache Sekarang
+        </button>
+      </div>
+    </div>
+
+    <!-- ── KARTU 2: BACKUP DATABASE (UNDUH CSV / TEXT JSON) ── -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+              <i class="fa fa-cloud-arrow-down"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-800 text-sm">Backup Database (Pencadangan Data)</h3>
+              <p class="text-[11px] text-gray-500">Khusus Super Admin & Ketua RT</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Export Text / CSV
+          </span>
+        </div>
+
+        <p class="text-xs text-gray-600 leading-relaxed mb-4">
+          Simpan salinan database RT ke komputer Anda secara berkala. Anda dapat mencadangkan seluruh 22 sheet sekaligus (format JSON/Text) atau mengunduh tabel tertentu dalam format CSV standar yang dapat dibuka di Microsoft Excel.
+        </p>
+
+        <!-- Opsi 1: Backup Lengkap -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa fa-file-code text-teal-600"></i> Backup Lengkap (Seluruh 22 Tabel)
+            </span>
+            <span class="text-[10px] bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded">Direkomendasikan</span>
+          </div>
+          <p class="text-[11px] text-gray-500 mb-2">Berisi seluruh data warga, keuangan kas, iuran, aset, tabungan, dsb dalam 1 file yang siap di-restore kembali.</p>
+          <button type="button" onclick="downloadBackupFullJson()" id="btn-download-full-json" class="btn btn-primary w-full py-2 flex items-center justify-center gap-2 text-xs font-bold shadow-xs cursor-pointer">
+            <i class="fa fa-download"></i> Unduh Seluruh Database (.json)
+          </button>
+        </div>
+
+        <!-- Opsi 2: Backup CSV Per Sheet -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+          <label class="text-xs font-bold text-slate-800 block mb-1.5 flex items-center gap-1.5">
+            <i class="fa fa-file-csv text-emerald-600"></i> Unduh Tabel Spesifik (.csv)
+          </label>
+          <div class="flex gap-2">
+            <select id="select-backup-sheet" class="form-input flex-1 text-xs py-2">
+              <option value="Warga">Warga (Data Kepala Keluarga)</option>
+              <option value="Anggota">Anggota (Data Anggota Keluarga)</option>
+              <option value="Pengurus">Pengurus RT</option>
+              <option value="Kas">Kas (Buku Kas RT 5 Pos)</option>
+              <option value="Iuran">Iuran (Data Tagihan Iuran)</option>
+              <option value="Transaksi_Iuran">Transaksi Iuran</option>
+              <option value="Inventaris">Inventaris (Aset Barang)</option>
+              <option value="Pembelian_Inventaris">Pembelian Inventaris</option>
+              <option value="Peminjaman">Peminjaman Aset</option>
+              <option value="Rekening_Tabungan">Rekening Tabungan Warga</option>
+              <option value="Tabungan">Tabungan (Transaksi Setor & Tarik)</option>
+              <option value="Arisan">Arisan (Master Putaran)</option>
+              <option value="Arisan_Anggota">Arisan Anggota (Peserta)</option>
+              <option value="Arisan_Setoran">Arisan Setoran</option>
+              <option value="Pengumuman">Pengumuman Warga</option>
+              <option value="Surat">Surat Keterangan</option>
+              <option value="Usulan_Saran">Usulan & Saran Warga</option>
+              <option value="Notulen_Rapat">Notulen Rapat</option>
+              <option value="Ronda_Jadwal">Jadwal Ronda</option>
+              <option value="Users">Users (Data Akun & Hak Akses)</option>
+              <option value="Log_Aktivitas">Log Aktivitas Sistem</option>
+              <option value="Pengaturan">Pengaturan Sistem</option>
+            </select>
+            <button type="button" onclick="downloadBackupSingleCsv()" id="btn-download-csv" class="btn btn-secondary text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-3 py-2 text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer">
+              <i class="fa fa-download"></i> Unduh CSV
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── KARTU 3: UPLOAD / RESTORE DATABASE KE APLIKASI ── -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+              <i class="fa fa-cloud-arrow-up"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-800 text-sm">Upload & Pulihkan Database</h3>
+              <p class="text-[11px] text-gray-500">Restore file backup CSV atau Text JSON ke sistem</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+            Restore Database
+          </span>
+        </div>
+
+        <p class="text-xs text-gray-600 leading-relaxed mb-4">
+          Unggah kembali file hasil backup untuk memulihkan database. Anda dapat mengunggah file Full Backup (.json) atau file tabel tunggal (.csv). Akun Super Admin dijamin aman dan tidak akan tertimpa.
+        </p>
+
+        <!-- Area Pilih File -->
+        <div class="border-2 border-dashed border-gray-300 hover:border-blue-500 rounded-xl p-4 text-center bg-gray-50/60 transition cursor-pointer mb-3" onclick="document.getElementById('input-restore-file').click()">
+          <i class="fa fa-file-arrow-up text-2xl text-blue-600 mb-1 block"></i>
+          <p class="text-xs font-bold text-gray-700" id="restore-file-name-label">Klik untuk memilih file backup (.json atau .csv)</p>
+          <p class="text-[11px] text-gray-400 mt-0.5" id="restore-file-size-label">Mendukung file Full Backup JSON atau file CSV per tabel</p>
+          <input type="file" id="input-restore-file" accept=".json,.csv,text/csv,application/json" class="hidden" onchange="handleRestoreFileSelected(this)">
+        </div>
+
+        <!-- Target Sheet (Aktif jika file CSV) -->
+        <div id="restore-csv-target-container" class="hidden bg-blue-50/70 border border-blue-200 rounded-xl p-3 mb-3 text-xs">
+          <label class="form-label font-bold text-blue-900 block mb-1">Target Tabel untuk File CSV:</label>
+          <select id="restore-target-sheet" class="form-input text-xs py-1.5 bg-white">
+            <option value="Warga">Warga (Data Kepala Keluarga)</option>
+            <option value="Anggota">Anggota (Data Anggota Keluarga)</option>
+            <option value="Pengurus">Pengurus RT</option>
+            <option value="Kas">Kas (Buku Kas RT)</option>
+            <option value="Iuran">Iuran (Data Tagihan)</option>
+            <option value="Transaksi_Iuran">Transaksi Iuran</option>
+            <option value="Inventaris">Inventaris (Aset Barang)</option>
+            <option value="Pembelian_Inventaris">Pembelian Inventaris</option>
+            <option value="Peminjaman">Peminjaman Aset</option>
+            <option value="Rekening_Tabungan">Rekening Tabungan Warga</option>
+            <option value="Tabungan">Tabungan (Transaksi)</option>
+            <option value="Arisan">Arisan (Master)</option>
+            <option value="Arisan_Anggota">Arisan Anggota</option>
+            <option value="Arisan_Setoran">Arisan Setoran</option>
+            <option value="Pengumuman">Pengumuman</option>
+            <option value="Surat">Surat Keterangan</option>
+            <option value="Usulan_Saran">Usulan & Saran</option>
+            <option value="Notulen_Rapat">Notulen Rapat</option>
+            <option value="Ronda_Jadwal">Jadwal Ronda</option>
+            <option value="Users">Users</option>
+            <option value="Log_Aktivitas">Log Aktivitas</option>
+            <option value="Pengaturan">Pengaturan</option>
+          </select>
+        </div>
+
+        <!-- Pilihan Mode Restore -->
+        <div class="mb-4">
+          <label class="text-xs font-bold text-gray-700 block mb-1.5">Metode Pemulihan Data:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+              <input type="radio" name="restore-mode" value="replace" checked class="text-blue-600">
+              <div>
+                <span class="text-xs font-bold text-gray-800 block">Timpa Data (Replace)</span>
+                <span class="text-[10px] text-gray-500">Ganti data tabel dengan isi file</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+              <input type="radio" name="restore-mode" value="append" class="text-blue-600">
+              <div>
+                <span class="text-xs font-bold text-gray-800 block">Tambah Data (Append)</span>
+                <span class="text-[10px] text-gray-500">Sisipkan baris ke bawah data ada</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button type="button" onclick="submitRestoreDatabase()" id="btn-submit-restore" class="btn btn-secondary text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-300 w-full py-2.5 flex items-center justify-center gap-2 text-xs font-bold shadow-xs cursor-pointer" disabled>
+          <i class="fa fa-upload text-sm"></i> Unggah & Pulihkan Database
+        </button>
+      </div>
+    </div>
+
+    <!-- ── KARTU 4: DANGER ZONE — INISIALISASI DATABASE ── -->
+    <div class="bg-white rounded-2xl shadow-sm border-2 border-rose-300 p-5 flex flex-col justify-between relative overflow-hidden">
+      <!-- Watermark warning -->
+      <div class="absolute -right-6 -bottom-6 text-rose-100/40 text-8xl pointer-events-none">
+        <i class="fa fa-triangle-exclamation"></i>
+      </div>
+
+      <div class="relative z-10">
+        <div class="flex items-center justify-between border-b border-rose-100 pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
+              <i class="fa fa-trash-can"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-rose-800 text-sm">Inisialisasi Database (Kosongkan Data)</h3>
+              <p class="text-[11px] text-rose-600 font-semibold">Khusus Super Admin &bull; Wajib Password</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">
+            Zona Bahaya (Danger)
+          </span>
+        </div>
+
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 mb-4 text-xs text-rose-950 space-y-2">
+          <div class="flex items-start gap-2 font-bold text-rose-900">
+            <i class="fa fa-triangle-exclamation text-rose-600 mt-0.5 text-sm flex-shrink-0"></i>
+            <span>PERINGATAN KRUSIAL SEBELUM INISIALISASI:</span>
+          </div>
+          <p class="text-[11px] text-rose-800 leading-relaxed">
+            Inisialisasi database akan <b>mengosongkan seluruh data tabel</b> (Data Warga, Anggota, Transaksi Kas, Iuran, Tabungan, Inventaris, Jadwal Ronda, Surat, Notulen, dan Pengumuman) kembali ke kondisi awal bersih.
+          </p>
+          <div class="bg-white/80 p-2.5 rounded-lg border border-rose-200 text-[11px] text-rose-900 font-semibold space-y-1">
+            <div class="flex items-center gap-1.5 text-emerald-800 font-bold">
+              <i class="fa fa-shield-halved text-emerald-600"></i>
+              <span>PENGECUALIAN AMAN: Akun Super Admin TIDAK BISA DIHAPUS.</span>
+            </div>
+            <p class="text-gray-600 font-normal">
+              Akun Super Admin tetap tersimpan utuh sehingga Anda tidak akan terkunci keluar dari sistem.
+            </p>
+          </div>
+          <p class="text-[11px] text-rose-800 font-medium">
+            *Untuk menjalankan inisialisasi, Anda wajib memasukkan <b>Kata Sandi (Password) Super Admin</b> yang valid.
+          </p>
+        </div>
+
+        <!-- Jika bukan Super Admin (misal Ketua RT) -->
+        <div id="init-db-restricted-msg" class="hidden bg-gray-100 border border-gray-300 rounded-xl p-3 text-center text-xs text-gray-600 font-semibold mb-3">
+          <i class="fa fa-lock text-gray-500 mr-1"></i> Fitur inisialisasi hanya dapat dijalankan oleh Super Admin. Akun Ketua RT tidak memiliki izin inisialisasi.
+        </div>
+      </div>
+
+      <div class="relative z-10 pt-2">
+        <button type="button" id="btn-open-init-modal" onclick="bukaModalInisialisasiDatabase()" class="btn btn-danger w-full py-2.5 flex items-center justify-center gap-2 text-xs font-bold shadow-xs cursor-pointer">
+          <i class="fa fa-trash-can text-sm"></i> Inisialisasi / Kosongkan Seluruh Database
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── MODAL KONFIRMASI INISIALISASI DATABASE (WAJIB PASSWORD ADMIN) ── -->
+  <div id="modal-inisialisasi-database" class="modal-overlay hidden">
+    <div class="modal-box max-w-md border-t-4 border-rose-600">
+      <div class="modal-header bg-rose-50 border-b border-rose-100">
+        <div class="flex items-center gap-2 text-rose-800">
+          <i class="fa fa-triangle-exclamation text-xl"></i>
+          <div>
+            <h3 class="font-black text-sm">Konfirmasi Inisialisasi Database</h3>
+            <p class="text-[11px] text-rose-600">Otorisasi Akun Super Admin Diperlukan</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-inisialisasi-database')" class="text-rose-400 hover:text-rose-600 cursor-pointer">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body p-5 space-y-4">
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 leading-relaxed">
+          <b>Apakah Anda benar-benar yakin?</b> Tindakan ini akan menghapus permanen seluruh data warga dan transaksi pada spreadsheet. Pastikan Anda telah mengunduh <b>Backup Database</b> terlebih dahulu!
+        </div>
+
+        <div>
+          <label class="form-label font-bold text-gray-800 text-xs block mb-1">
+            Masukkan Kata Sandi Super Admin <span class="text-rose-600">*</span>
+          </label>
+          <div class="relative">
+            <i class="fa fa-key absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <input type="password" id="input-init-admin-password" placeholder="Masukkan password akun Super Admin Anda..." class="form-input w-full pl-8 pr-10 py-2.5 text-xs rounded-xl border border-gray-300 focus:ring-2 focus:ring-rose-500">
+            <button type="button" onclick="toggleInitPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer">
+              <i class="fa fa-eye text-xs" id="icon-init-pwd-eye"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Kata sandi diverifikasi langsung oleh sistem keamanan server.</p>
+        </div>
+
+        <div class="p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="check-confirm-init-1" class="mt-0.5 rounded text-rose-600" onchange="checkInitConditions()">
+            <span class="text-xs text-gray-700 font-medium">Saya telah mengunduh cadangan (backup) database terbaru sebelum inisialisasi.</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="check-confirm-init-2" class="mt-0.5 rounded text-rose-600" onchange="checkInitConditions()">
+            <span class="text-xs text-gray-700 font-medium">Saya menyetujui pengosongan seluruh data warga & transaksi kecuali akun Super Admin.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer px-5 py-3.5 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-inisialisasi-database')" class="btn btn-secondary text-xs cursor-pointer">Batal</button>
+        <button type="button" id="btn-execute-init" onclick="executeInisialisasiDatabase()" class="btn btn-danger text-xs font-bold flex items-center gap-1.5 cursor-pointer" disabled>
+          <i class="fa fa-trash-can"></i> Ya, Kosongkan Seluruh Database
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── JAVASCRIPT LOGIC UNTUK DATABASE MANAGER ── -->
+<script>
+var _selectedRestoreFile = null;
+var _selectedRestoreContent = '';
+var _selectedRestoreType = '';
+
+function initDatabasePage() {
+  var role = currentUser ? (currentUser.role || '') : '';
+  safeText('db-user-role-text', role || 'User');
+
+  var isSuperAdmin = (role.toLowerCase() === 'super admin');
+  var btnInit = document.getElementById('btn-open-init-modal');
+  var msgRestricted = document.getElementById('init-db-restricted-msg');
+
+  if (isSuperAdmin) {
+    if (btnInit) btnInit.disabled = false;
+    if (msgRestricted) msgRestricted.classList.add('hidden');
+  } else {
+    // Role Ketua RT: Tidak bisa inisialisasi
+    if (btnInit) {
+      btnInit.disabled = true;
+      btnInit.classList.add('opacity-50', 'cursor-not-allowed');
+      btnInit.title = 'Hanya Super Admin yang berhak melakukan inisialisasi database';
+    }
+    if (msgRestricted) msgRestricted.classList.remove('hidden');
+  }
+}
+
+// ── 1. DOWNLOAD BACKUP FULL JSON ──
+function downloadBackupFullJson() {
+  var btn = document.getElementById('btn-download-full-json');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Menyiapkan Backup...';
+  }
+
+  showToast('Sedang membuat file backup seluruh database...', 'info');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-download mr-1"></i> Unduh Seluruh Database (.json)';
+      }
+      var r = JSON.parse(res);
+      if (r.success && r.data) {
+        triggerDownloadFile(r.data.filename, r.data.content, 'application/json');
+        showToast('Backup seluruh database berhasil diunduh! (' + r.data.totalBaris + ' baris data)', 'success');
+      } else {
+        showToast(r.message || 'Gagal membuat backup', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-download mr-1"></i> Unduh Seluruh Database (.json)';
+      }
+      showToast('Gagal backup database: ' + err.message, 'error');
+    })
+    .getDatabaseBackup('json');
+}
+
+// ── 2. DOWNLOAD BACKUP SINGLE CSV ──
+function downloadBackupSingleCsv() {
+  var sheetName = safeVal('select-backup-sheet') || 'Warga';
+  var btn = document.getElementById('btn-download-csv');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Mengekspor...';
+  }
+
+  showToast('Sedang mengekspor tabel ' + sheetName + ' ke CSV...', 'info');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-download mr-1"></i> Unduh CSV';
+      }
+      var r = JSON.parse(res);
+      if (r.success && r.data) {
+        triggerDownloadFile(r.data.filename, r.data.content, 'text/csv;charset=utf-8;');
+        showToast('Tabel ' + sheetName + ' berhasil diekspor (' + r.data.rowCount + ' baris)', 'success');
+      } else {
+        showToast(r.message || 'Gagal mengekspor CSV', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-download mr-1"></i> Unduh CSV';
+      }
+      showToast('Gagal ekspor CSV: ' + err.message, 'error');
+    })
+    .getDatabaseBackup('csv', sheetName);
+}
+
+// Helper: Download file di browser
+function triggerDownloadFile(filename, content, mimeType) {
+  var blob = new Blob([content], { type: mimeType });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function() {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 300);
+}
+
+// ── 3. UPLOAD / RESTORE DATABASE ──
+function handleRestoreFileSelected(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+
+  _selectedRestoreFile = file;
+  safeText('restore-file-name-label', file.name);
+  safeText('restore-file-size-label', (file.size / 1024).toFixed(1) + ' KB &bull; ' + file.type);
+
+  var fName = file.name.toLowerCase();
+  var isCsv = fName.endsWith('.csv');
+  var isJson = fName.endsWith('.json');
+
+  var targetContainer = document.getElementById('restore-csv-target-container');
+  if (isCsv) {
+    _selectedRestoreType = 'csv';
+    if (targetContainer) targetContainer.classList.remove('hidden');
+
+    // Coba tebak sheet dari nama file
+    var targetSelect = document.getElementById('restore-target-sheet');
+    if (targetSelect) {
+      for (var i = 0; i < targetSelect.options.length; i++) {
+        var optVal = targetSelect.options[i].value.toLowerCase();
+        if (fName.indexOf(optVal) !== -1) {
+          targetSelect.selectedIndex = i;
+          break;
+        }
+      }
+    }
+  } else if (isJson) {
+    _selectedRestoreType = 'json';
+    if (targetContainer) targetContainer.classList.add('hidden');
+  } else {
+    showToast('Tipe file tidak didukung. Harap pilih file .json atau .csv', 'warning');
+    return;
+  }
+
+  // Baca isi file
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    _selectedRestoreContent = e.target.result;
+    var btnSubmit = document.getElementById('btn-submit-restore');
+    if (btnSubmit) btnSubmit.disabled = false;
+    showToast('File siap dipulihkan: ' + file.name, 'info');
+  };
+  reader.readAsText(file);
+}
+
+function submitRestoreDatabase() {
+  if (!_selectedRestoreContent) {
+    showToast('Silakan pilih file backup terlebih dahulu', 'warning');
+    return;
+  }
+
+  var modeEl = document.querySelector('input[name="restore-mode"]:checked');
+  var mode = modeEl ? modeEl.value : 'replace';
+  var targetSheet = _selectedRestoreType === 'csv' ? safeVal('restore-target-sheet') : '';
+
+  var confirmMsg = 'Apakah Anda yakin ingin memulihkan database dari file <b>' + esc(_selectedRestoreFile.name) + '</b>?<br><br>' +
+    '• Tipe File: <b>' + _selectedRestoreType.toUpperCase() + '</b><br>' +
+    '• Mode: <b>' + (mode === 'replace' ? 'Timpa Seluruh Data (Replace)' : 'Tambah Data (Append)') + '</b><br>' +
+    (_selectedRestoreType === 'csv' ? ('• Target Sheet: <b>' + targetSheet + '</b><br>') : '• Target: <b>Seluruh Tabel Database</b><br>') +
+    '<br><span class="text-xs text-amber-700 font-semibold">*Data akun Super Admin dijamin aman dan tidak akan terhapus.</span>';
+
+  if (typeof confirmDelete === 'function') {
+    confirmDelete(confirmMsg, function() {
+      executeRestoreDatabase(mode, targetSheet);
+    }, 'Konfirmasi Pemulihan Database');
+  } else if (confirm('Apakah Anda yakin ingin memulihkan database?')) {
+    executeRestoreDatabase(mode, targetSheet);
+  }
+}
+
+function executeRestoreDatabase(mode, targetSheet) {
+  var btn = document.getElementById('btn-submit-restore');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Memulihkan Data...';
+  }
+
+  showToast('Sedang memulihkan data database ke spreadsheet...', 'info');
+
+  var payload = {
+    type: _selectedRestoreType,
+    targetSheet: targetSheet,
+    mode: mode,
+    content: _selectedRestoreContent
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-upload mr-1"></i> Unggah & Pulihkan Database';
+      }
+      var r = JSON.parse(res);
+      if (r.success) {
+        showToast(r.message || 'Pemulihan database berhasil!', 'success');
+        actionClearCache(function() {
+          showToast('Data database berhasil diperbarui dan cache telah dibersihkan.', 'success');
+        });
+      } else {
+        showToast(r.message || 'Gagal memulihkan database', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-upload mr-1"></i> Unggah & Pulihkan Database';
+      }
+      showToast('Gagal memulihkan database: ' + err.message, 'error');
+    })
+    .restoreDatabase(payload);
+}
+
+// ── 4. INISIALISASI DATABASE (KOSONGKAN SELURUH DATABASE) ──
+function bukaModalInisialisasiDatabase() {
+  var role = currentUser ? (currentUser.role || '') : '';
+  if (role.toLowerCase() !== 'super admin') {
+    showToast('Akses ditolak. Fitur inisialisasi hanya dapat dilakukan oleh Super Admin.', 'error');
+    return;
+  }
+
+  safeVal('input-init-admin-password', '');
+  var c1 = document.getElementById('check-confirm-init-1');
+  var c2 = document.getElementById('check-confirm-init-2');
+  if (c1) c1.checked = false;
+  if (c2) c2.checked = false;
+  checkInitConditions();
+
+  openModal('modal-inisialisasi-database');
+}
+
+function checkInitConditions() {
+  var c1 = document.getElementById('check-confirm-init-1');
+  var c2 = document.getElementById('check-confirm-init-2');
+  var pwd = safeVal('input-init-admin-password').trim();
+  var btn = document.getElementById('btn-execute-init');
+
+  var isValid = c1 && c1.checked && c2 && c2.checked && (pwd.length > 0);
+  if (btn) btn.disabled = !isValid;
+}
+
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'input-init-admin-password') {
+    checkInitConditions();
+  }
+});
+
+function toggleInitPasswordVisibility() {
+  var input = document.getElementById('input-init-admin-password');
+  var icon = document.getElementById('icon-init-pwd-eye');
+  if (!input) return;
+
+  if (input.type === 'password') {
+    input.type = 'text';
+    if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+  } else {
+    input.type = 'password';
+    if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye-eye'); }
+  }
+}
+
+function executeInisialisasiDatabase() {
+  var pwd = safeVal('input-init-admin-password').trim();
+  if (!pwd) {
+    showToast('Kata sandi Super Admin wajib diisi!', 'warning');
+    return;
+  }
+
+  var btn = document.getElementById('btn-execute-init');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Mengosongkan Database...';
+  }
+
+  showToast('Memproses inisialisasi database...', 'info');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-trash-can mr-1"></i> Ya, Kosongkan Seluruh Database';
+      }
+      var r = JSON.parse(res);
+      if (r.success) {
+        closeModal('modal-inisialisasi-database');
+        showToast(r.message || 'Inisialisasi database berhasil!', 'success');
+        actionClearCache(function() {
+          showToast('Database telah bersih. Akun Super Admin tetap aman.', 'success');
+        });
+      } else {
+        showToast(r.message || 'Gagal inisialisasi database', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-trash-can mr-1"></i> Ya, Kosongkan Seluruh Database';
+      }
+      showToast('Gagal inisialisasi: ' + err.message, 'error');
+    })
+    .inisialisasiDatabase(pwd);
+}
+</script>

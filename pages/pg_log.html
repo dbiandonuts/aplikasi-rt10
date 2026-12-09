@@ -1,0 +1,566 @@
+﻿<div id="page-log" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Log Riwayat & Audit Aktivitas</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Catatan transparansi dan jejak audit setiap aksi (tambah, ubah, hapus) di seluruh modul sistem RT</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="loadLogsData()" class="btn btn-primary text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm">
+        <i class="fa fa-sync"></i> Refresh Log
+      </button>
+      <button onclick="openModalEksporLogPDF()" class="btn btn-secondary text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm" id="btn-ekspor-log-pdf">
+        <i class="fa fa-file-pdf text-rose-600"></i> Ekspor PDF Log
+      </button>
+    </div>
+
+    <!-- Group Dropdown Hapus Log Berdasarkan Usia Hari -->
+    <div id="container-hapus-log" class="w-full sm:w-auto flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 max-w-full">
+      <div class="w-full sm:w-auto flex items-center gap-1.5 bg-red-50/70 border border-red-200 px-3 py-1.5 rounded-xl min-w-0 max-w-full">
+        <i class="fa fa-calendar-times text-red-500 text-xs flex-shrink-0"></i>
+        <label for="select-rentang-hapus-log" class="text-xs font-semibold text-red-800 whitespace-nowrap flex-shrink-0">Rentang:</label>
+        <select id="select-rentang-hapus-log" class="flex-1 min-w-0 max-w-full bg-white border border-red-300 text-red-800 text-xs font-bold rounded-lg px-2 py-1 focus:ring-2 focus:ring-red-400 outline-none cursor-pointer truncate">
+          <option value="0">&gt;0 hari (Sebelum Hari Ini)</option>
+          <option value="1">&gt;1 hari (&gt;24 Jam)</option>
+          <option value="3">&gt;3 hari</option>
+          <option value="7">&gt;7 hari</option>
+          <option value="14">&gt;14 hari</option>
+          <option value="30">&gt;30 hari</option>
+          <option value="60">&gt;60 hari</option>
+          <option value="90" selected>&gt;90 hari</option>
+          <option value="all">Semua Log (Seluruh Riwayat)</option>
+        </select>
+      </div>
+      <button onclick="bukaModalBersihkanLog()" class="btn btn-secondary w-full sm:w-auto text-red-600 border border-red-200 bg-red-50 hover:bg-red-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm" id="btn-bersihkan-log">
+        <i class="fa fa-trash-alt"></i> Hapus Log
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter & Ekspor PDF Log Toolbar -->
+  <div class="card p-4 mb-6 border border-rose-100 bg-gradient-to-r from-white via-rose-50/20 to-white">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+        <i class="fa fa-filter text-rose-600"></i> Filter Log & Parameter Ekspor PDF
+      </h3>
+      <span class="text-[11px] text-gray-500">Default: Bulan & Tahun Berjalan</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label class="form-label text-[11px] font-semibold text-gray-600 mb-1 block">Pilih Bulan</label>
+        <select id="filter-log-bulan" onchange="syncDateRangeFromMonthYear()" class="form-input text-xs">
+          <option value="1">Januari</option>
+          <option value="2">Februari</option>
+          <option value="3">Maret</option>
+          <option value="4">April</option>
+          <option value="5">Mei</option>
+          <option value="6">Juni</option>
+          <option value="7">Juli</option>
+          <option value="8">Agustus</option>
+          <option value="9">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label text-[11px] font-semibold text-gray-600 mb-1 block">Pilih Tahun</label>
+        <select id="filter-log-tahun" onchange="syncDateRangeFromMonthYear()" class="form-input text-xs">
+          <!-- Populated in JS -->
+        </select>
+      </div>
+      <div>
+        <label class="form-label text-[11px] font-semibold text-gray-600 mb-1 block">Tanggal Mulai</label>
+        <input type="date" id="filter-log-start-date" onchange="filterLogTable()" class="form-input text-xs font-mono">
+      </div>
+      <div>
+        <label class="form-label text-[11px] font-semibold text-gray-600 mb-1 block">Tanggal Akhir</label>
+        <input type="date" id="filter-log-end-date" onchange="filterLogTable()" class="form-input text-xs font-mono">
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistik Cepat Log -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Riwayat Log</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-log-total">0</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Catatan audit sistem</p>
+      </div>
+      <i class="fa fa-clipboard-list text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Aktivitas Hari Ini</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-log-hari-ini">0</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Operasi hari berjalan</p>
+      </div>
+      <i class="fa fa-calendar-day text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-cyan-100 uppercase tracking-wider">Aksi Tambah (Add)</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-log-tambah">0</h3>
+        <p class="text-[10px] text-cyan-200 mt-0.5">Pemasukan data baru</p>
+      </div>
+      <i class="fa fa-plus-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Aksi Hapus (Delete)</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-log-hapus">0</h3>
+        <p class="text-[10px] text-rose-200 mt-0.5">Penghapusan data</p>
+      </div>
+      <i class="fa fa-trash-alt text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Filter & Pencarian Log -->
+  <div class="card p-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div>
+        <select id="filter-log-modul" onchange="filterLogTable()" class="form-input text-xs">
+          <option value="">Semua Modul</option>
+          <option value="warga">Data Warga</option>
+          <option value="pengurus">Pengurus RT</option>
+          <option value="iuran">Iuran RT</option>
+          <option value="kas">Kas RT</option>
+          <option value="tabungan">Tabungan</option>
+          <option value="inventaris">Inventaris</option>
+          <option value="arisan">Arisan</option>
+          <option value="surat">Surat Keterangan</option>
+          <option value="pengumuman">Pengumuman</option>
+          <option value="usulan">Usulan & Saran</option>
+          <option value="notulen">Notulen Rapat</option>
+          <option value="users">Manajemen User</option>
+          <option value="pengaturan">Pengaturan</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-log-aksi" onchange="filterLogTable()" class="form-input text-xs">
+          <option value="">Semua Aksi</option>
+          <option value="add">Tambah (Add)</option>
+          <option value="edit">Ubah (Edit / Update)</option>
+          <option value="delete">Hapus (Delete)</option>
+          <option value="login">Login / Sesi</option>
+        </select>
+      </div>
+      <div class="relative">
+        <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+        <input type="text" id="filter-log-search" oninput="filterLogTable()" placeholder="Cari email, nama, atau deskripsi aksi..." class="form-input pl-9 text-xs">
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Log Aktivitas -->
+  <div class="card p-0 overflow-hidden mb-6">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu & Tanggal</th>
+            <th>Email Pelaksana</th>
+            <th>Nama User</th>
+            <th>Modul</th>
+            <th>Aksi</th>
+            <th>Rincian Detail Tindakan</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-log">
+          <tr><td colspan="6" class="text-center py-10"><div class="spinner"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <!-- ── MODAL PRATINJAU & CETAK PDF LOG AKTIVITAS ── -->
+  <div id="modal-pdf-log" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
+        <div class="flex items-center gap-2">
+          <i class="fa fa-file-pdf text-rose-600 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-gray-800 text-sm">Pratinjau & Cetak Dokumen Log Aktivitas</h3>
+            <p class="text-xs text-gray-500">Jejak audit resmi sistem RT 10 / RW 06 siap cetak atau simpan ke PDF</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="cetakIframePDF('iframe-pdf-log')" class="btn btn-primary text-xs flex items-center gap-1.5 cursor-pointer shadow-sm">
+            <i class="fa fa-print"></i> Cetak Dokumen / Simpan PDF
+          </button>
+          <button type="button" onclick="closeModal('modal-pdf-log')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
+            <i class="fa fa-times text-lg"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 bg-gray-100 flex-1 overflow-hidden flex justify-center">
+        <iframe id="iframe-pdf-log" class="w-full h-full min-h-[500px] border border-gray-300 rounded-lg bg-white shadow-inner"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var dataLogRaw = [];
+
+function initLogPage() {
+  setupLogFilterDates();
+  loadLogsData();
+  loadLogStatsUI();
+  if (currentUser && currentUser.role !== 'Super Admin' && currentUser.role !== 'Ketua RT') {
+    safeHide('container-hapus-log');
+  } else {
+    safeShow('container-hapus-log');
+  }
+}
+
+function setupLogFilterDates() {
+  var now = new Date();
+  var curYear = now.getFullYear();
+  var curMonth = now.getMonth() + 1; // 1-12
+
+  // Populate Tahun
+  var selTahun = document.getElementById('filter-log-tahun');
+  if (selTahun) {
+    selTahun.innerHTML = '';
+    for (var y = curYear - 3; y <= curYear + 2; y++) {
+      var opt = document.createElement('option');
+      opt.value = y;
+      opt.text = y;
+      if (y === curYear) opt.selected = true;
+      selTahun.appendChild(opt);
+    }
+  }
+
+  // Set Bulan
+  var selBulan = document.getElementById('filter-log-bulan');
+  if (selBulan) {
+    selBulan.value = String(curMonth);
+  }
+
+  syncDateRangeFromMonthYear();
+}
+
+function syncDateRangeFromMonthYear() {
+  var selBulan = document.getElementById('filter-log-bulan');
+  var selTahun = document.getElementById('filter-log-tahun');
+  if (!selBulan || !selTahun) return;
+
+  var m = parseInt(selBulan.value) || (new Date().getMonth() + 1);
+  var y = parseInt(selTahun.value) || new Date().getFullYear();
+
+  // Tanggal awal bulan: YYYY-MM-01
+  var mm = (m < 10 ? '0' : '') + m;
+  var startStr = y + '-' + mm + '-01';
+
+  // Tanggal akhir bulan: hari terakhir di bulan m
+  var lastDay = new Date(y, m, 0).getDate();
+  var endStr = y + '-' + mm + '-' + (lastDay < 10 ? '0' : '') + lastDay;
+
+  safeVal('filter-log-start-date', startStr);
+  safeVal('filter-log-end-date', endStr);
+
+  filterLogTable();
+}
+
+function loadLogStatsUI() {
+  google.script.run
+    .withSuccessHandler(function(res) {
+      try {
+        var r = JSON.parse(res);
+        if (r.success) {
+          var s = r.data || {};
+          safeText('stat-log-total', s.total || 0);
+          safeText('stat-log-hari-ini', s.hari_ini || 0);
+          var perAksi = s.per_aksi || {};
+          safeText('stat-log-tambah', perAksi.add || perAksi.Tambah || 0);
+          safeText('stat-log-hapus', perAksi.delete || perAksi.Hapus || 0);
+        }
+      } catch(e){}
+    })
+    .getLogStats();
+}
+
+function loadLogsData() {
+  showTableLoading('tbody-log', 6);
+  google.script.run
+    .withSuccessHandler(function(res) {
+      try {
+        var r = JSON.parse(res);
+        if (r.success) {
+          dataLogRaw = r.data || [];
+          filterLogTable();
+        } else {
+          showTableEmpty('tbody-log', 6, r.message || 'Gagal memuat log');
+        }
+      } catch(e) {
+        showTableEmpty('tbody-log', 6, 'Format data tidak sesuai');
+      }
+    })
+    .withFailureHandler(function(err) {
+      showTableEmpty('tbody-log', 6, err.message);
+    })
+    .getLogs({ limit: 500 });
+}
+
+function renderLogTable(list) {
+  var tbody = document.getElementById('tbody-log');
+  if (!tbody) return;
+
+  if (!list || list.length === 0) {
+    showTableEmpty('tbody-log', 6, 'Belum ada catatan aktivitas yang sesuai dengan filter');
+    return;
+  }
+
+  tbody.innerHTML = list.map(function(item) {
+    var aksi = String(item.Aksi || '').toLowerCase();
+    var badgeAksi = 'badge-gray';
+    if (aksi.includes('add') || aksi.includes('tambah')) badgeAksi = 'badge-green';
+    else if (aksi.includes('edit') || aksi.includes('update') || aksi.includes('ubah')) badgeAksi = 'badge-blue';
+    else if (aksi.includes('delete') || aksi.includes('hapus')) badgeAksi = 'badge-red';
+    else if (aksi.includes('login')) badgeAksi = 'badge-purple';
+
+    return '<tr>' +
+           '<td class="font-mono text-xs text-gray-500 whitespace-nowrap">' + (item.Timestamp || '-') + '</td>' +
+           '<td class="font-mono text-xs text-gray-700">' + (item.User_Email || '-') + '</td>' +
+           '<td class="font-semibold text-gray-800">' + (item.Nama_User || '-') + '</td>' +
+           '<td><span class="badge badge-primary uppercase text-[10px]">' + (item.Modul || '-') + '</span></td>' +
+           '<td><span class="badge ' + badgeAksi + '">' + (item.Aksi || '-') + '</span></td>' +
+           '<td class="text-xs text-gray-700 max-w-md break-words">' + (item.Detail || '-') + '</td>' +
+           '</tr>';
+  }).join('');
+}
+
+function filterLogTable() {
+  var mod = (safeVal('filter-log-modul') || '').toLowerCase();
+  var aks = (safeVal('filter-log-aksi') || '').toLowerCase();
+  var q = (safeVal('filter-log-search') || '').toLowerCase();
+  var startStr = safeVal('filter-log-start-date');
+  var endStr = safeVal('filter-log-end-date');
+
+  var dStart = startStr ? new Date(startStr + 'T00:00:00') : null;
+  var dEnd = endStr ? new Date(endStr + 'T23:59:59') : null;
+
+  var filtered = dataLogRaw.filter(function(item) {
+    var itemMod = String(item.Modul || '').toLowerCase();
+    var itemAks = String(item.Aksi || '').toLowerCase();
+    var matchMod = !mod || itemMod.includes(mod);
+    var matchAks = !aks || itemAks.includes(aks);
+    var matchQ = !q || String(item.User_Email||'').toLowerCase().includes(q) ||
+                       String(item.Nama_User||'').toLowerCase().includes(q) ||
+                       String(item.Detail||'').toLowerCase().includes(q);
+
+    var matchDate = true;
+    if (dStart || dEnd) {
+      var itemDate = parseDateFromLogStr(item.Timestamp);
+      if (itemDate) {
+        if (dStart && itemDate < dStart) matchDate = false;
+        if (dEnd && itemDate > dEnd) matchDate = false;
+      }
+    }
+
+    return matchMod && matchAks && matchQ && matchDate;
+  });
+
+  renderLogTable(filtered);
+}
+
+function parseDateFromLogStr(str) {
+  if (!str) return null;
+  var parts = String(str).split(' ')[0].split('/');
+  if (parts.length === 3) {
+    // dd/MM/yyyy
+    return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+  }
+  var partsDash = String(str).split(' ')[0].split('-');
+  if (partsDash.length === 3) {
+    if (partsDash[0].length === 4) {
+      return new Date(parseInt(partsDash[0], 10), parseInt(partsDash[1], 10) - 1, parseInt(partsDash[2], 10));
+    }
+  }
+  var d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function bukaModalBersihkanLog() {
+  var elSel = document.getElementById('select-rentang-hapus-log');
+  var val = elSel ? elSel.value : '90';
+  var teksHari = elSel && elSel.options[elSel.selectedIndex] ? elSel.options[elSel.selectedIndex].text : ('>' + val + ' hari');
+
+  confirmAction('Hapus catatan riwayat log aktivitas untuk rentang ' + teksHari + '? Catatan jejak audit yang dihapus tidak dapat dipulihkan kembali.', function() {
+    var token = '';
+    try {
+      token = sessionStorage.getItem('rt_auth_token') || localStorage.getItem('rt_auth_token') || '';
+    } catch(e) {}
+
+    showToast('Sedang memproses pembersihan log aktivitas...', 'info');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        try {
+          var r = JSON.parse(res);
+          if (r.success) {
+            var delCount = (r.data && typeof r.data.deleted !== 'undefined') ? r.data.deleted : 0;
+            if (delCount > 0) {
+              showToast(r.message || 'Berhasil menghapus ' + delCount + ' log', 'success');
+              if (typeof alertModal === 'function') {
+                alertModal('Sukses Hapus Log', r.message, 'success');
+              }
+            } else {
+              showToast(r.message || 'Tidak ada log yang memenuhi kriteria penghapusan', 'info');
+              if (typeof alertModal === 'function') {
+                alertModal('Informasi Hapus Log', r.message, 'info');
+              }
+            }
+            loadLogsData();
+            loadLogStatsUI();
+          } else {
+            showToast(r.message || 'Gagal menghapus log', 'error');
+          }
+        } catch(e){
+          showToast('Respon server tidak valid: ' + e.message, 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        showToast('Gagal menghapus log: ' + err.message, 'error');
+      })
+      .clearOldLogs(val, token);
+  }, 'Konfirmasi Pembersihan Log', 'Ya, Bersihkan Log', 'bg-red-600');
+}
+
+// ── EKSPOR PDF LOG AKTIVITAS ──
+function openModalEksporLogPDF() {
+  var filter = {
+    month: safeVal('filter-log-bulan'),
+    year: safeVal('filter-log-tahun'),
+    startDate: safeVal('filter-log-start-date'),
+    endDate: safeVal('filter-log-end-date'),
+    modul: safeVal('filter-log-modul'),
+    aksi: safeVal('filter-log-aksi')
+  };
+
+  showToast('Menyiapkan dokumen cetak log aktivitas...', 'info');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      try {
+        var r = JSON.parse(res);
+        if (r.success) {
+          renderLembarLogPDF(r.data);
+          openModal('modal-pdf-log');
+        } else {
+          showToast(r.message || 'Gagal menyiapkan PDF log', 'error');
+        }
+      } catch(e) {
+        showToast('Gagal memproses data PDF: ' + e.message, 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      showToast('Error: ' + err.message, 'error');
+    })
+    .exportLogsPDF(filter);
+}
+
+function renderLembarLogPDF(data) {
+  var cfg = data.config || {};
+  var logs = data.logs || [];
+  var stats = data.stats || {};
+  var periode = data.periode || 'Bulan Berjalan';
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  var rowsHtml = '';
+  if (logs.length === 0) {
+    rowsHtml = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#888;">Tidak ada rekaman log pada periode ini.</td></tr>';
+  } else {
+    logs.forEach(function(l, idx) {
+      var bg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
+      rowsHtml += '<tr style="background-color:' + bg + ';">' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; text-align:center; font-weight:bold; font-size:10px;">' + (idx + 1) + '</td>' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; font-family:monospace; font-size:10px; white-space:nowrap;">' + esc(l.Timestamp) + '</td>' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; font-size:10px;">' + esc(l.User_Email) + '</td>' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; font-weight:600; font-size:10px;">' + esc(l.Nama_User) + '</td>' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; text-align:center; font-size:10px; text-transform:uppercase;">' + esc(l.Modul) + '</td>' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; text-align:center; font-size:10px;"><strong>' + esc(l.Aksi) + '</strong></td>' +
+        '<td style="border:1px solid #cbd5e1; padding:6px; font-size:10px; word-break:break-word;">' + esc(l.Detail) + '</td>' +
+        '</tr>';
+    });
+  }
+
+  var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<title>Laporan Jejak Audit & Log Aktivitas</title>' +
+    '<style>' +
+    '@page { size: A4 landscape; margin: 12mm 15mm; }' +
+    'body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; margin: 0; padding: 15px; font-size: 11px; background: #fff; }' +
+    '.kop { text-align: center; border-bottom: 3px double #0f172a; padding-bottom: 8px; margin-bottom: 12px; }' +
+    '.kop h3 { margin: 0; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #475569; }' +
+    '.kop h1 { margin: 3px 0 0 0; font-size: 18px; font-weight: 900; text-transform: uppercase; color: #0f172a; }' +
+    '.kop p { margin: 3px 0 0 0; font-size: 10px; color: #64748b; }' +
+    '.judul-dok { text-align: center; margin: 14px 0 10px 0; }' +
+    '.judul-dok h2 { margin: 0; font-size: 14px; font-weight: 800; text-transform: uppercase; color: #0284c7; letter-spacing: 0.5px; }' +
+    '.judul-dok p { margin: 3px 0 0 0; font-size: 11px; font-weight: 600; color: #334155; }' +
+    '.meta-box { display: flex; justify-content: space-between; background: #f1f5f9; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 10px; border: 1px solid #e2e8f0; }' +
+    'table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10px; }' +
+    'th { background-color: #0284c7; color: #ffffff; border: 1px solid #0369a1; padding: 7px 5px; text-transform: uppercase; font-size: 9.5px; font-weight: bold; }' +
+    'td { border: 1px solid #cbd5e1; }' +
+    '.ttd-container { display: flex; justify-content: space-between; margin-top: 25px; page-break-inside: avoid; }' +
+    '.ttd-box { width: 220px; text-align: center; font-size: 11px; }' +
+    '@media print { body { padding: 0; } .no-print { display: none !important; } }' +
+    '</style>' +
+    '</head><body>' +
+    '<div class="kop">' +
+    '<h3>RUKUN TETANGGA ' + esc(cfg.nama_rt) + ' / RUKUN WARGA ' + esc(cfg.nama_rw) + '</h3>' +
+    '<h1>' + esc(cfg.kelurahan) + ' ' + esc(cfg.kecamatan) + '</h1>' +
+    '<p>' + esc(cfg.kota) + ' - ' + esc(cfg.provinsi) + ' ' + esc(cfg.kode_pos) + '</p>' +
+    '</div>' +
+    '<div class="judul-dok">' +
+    '<h2>LAPORAN JEJAK AUDIT &amp; LOG AKTIVITAS SISTEM</h2>' +
+    '<p>Periode: ' + esc(periode) + '</p>' +
+    '</div>' +
+    '<div class="meta-box">' +
+    '<div><strong>Total Rekaman:</strong> ' + logs.length + ' Aktivitas</div>' +
+    '<div><strong>Aksi Tambah:</strong> ' + stats.tambah + ' | <strong>Ubah:</strong> ' + stats.ubah + ' | <strong>Hapus:</strong> ' + stats.hapus + ' | <strong>Login:</strong> ' + stats.login + '</div>' +
+    '<div><strong>Tanggal Cetak:</strong> ' + esc(cfg.tanggal_cetak) + '</div>' +
+    '</div>' +
+    '<table>' +
+    '<thead>' +
+    '<tr>' +
+    '<th style="width:30px;">NO</th>' +
+    '<th style="width:115px;">WAKTU &amp; TANGGAL</th>' +
+    '<th style="width:140px;">EMAIL PELAKSANA</th>' +
+    '<th style="width:120px;">NAMA USER</th>' +
+    '<th style="width:75px;">MODUL</th>' +
+    '<th style="width:75px;">AKSI</th>' +
+    '<th>RINCIAN DETAIL TINDAKAN</th>' +
+    '</tr>' +
+    '</thead>' +
+    '<tbody>' +
+    rowsHtml +
+    '</tbody>' +
+    '</table>' +
+    '<div class="ttd-container">' +
+    '<div class="ttd-box">' +
+    '<div>Mengetahui,</div>' +
+    '<div><strong>Ketua RT 10</strong></div>' +
+    '<div style="height:55px;"></div>' +
+    '<div><u><strong>( ' + esc(cfg.nama_ketua_rt) + ' )</strong></u></div>' +
+    '</div>' +
+    '<div class="ttd-box">' +
+    '<div>Kalinegoro, ' + esc(cfg.tanggal_cetak) + '</div>' +
+    '<div><strong>Administrator / Petugas</strong></div>' +
+    '<div style="height:55px;"></div>' +
+    '<div><u><strong>( ' + (currentUser ? esc(currentUser.nama) : 'Petugas RT') + ' )</strong></u></div>' +
+    '</div>' +
+    '</div>' +
+    '</body></html>';
+
+  var iframe = document.getElementById('iframe-pdf-log');
+  if (iframe) {
+    iframe.srcdoc = htmlDoc;
+  }
+}
+</script>

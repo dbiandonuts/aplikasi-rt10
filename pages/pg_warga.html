@@ -1,0 +1,607 @@
+<!-- ============================================================
+     pg_warga.html - Halaman Data Warga RT (KK & Anggota)
+     ============================================================ -->
+<div id="page-warga" class="page-content">
+
+  <!-- -- HEADER HALAMAN -- -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Data Warga RT</h1>
+    <p class="text-sm text-gray-500 mt-1">Kelola data Kepala Keluarga, Tempat/Tanggal Lahir, Status Rumah, dan Anggota Keluarga</p>
+  </div>
+
+  <!-- -- ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER -- -->
+  <div id="warga-action-toolbar" class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button type="button" onclick="openModalTambahKK()"
+        class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm cursor-pointer">
+        <i class="fa-solid fa-plus"></i> Tambah KK Baru
+      </button>
+      <button type="button" onclick="openModalTambahAnggota()"
+        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm cursor-pointer">
+        <i class="fa-solid fa-user-plus"></i> Tambah Anggota Keluarga
+      </button>
+    </div>
+  </div>
+
+  <!-- -- STAT CARDS -- -->
+  <div id="warga-stats" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl shadow-md p-4 flex items-center justify-between relative overflow-hidden">
+      <div>
+        <p class="text-[11px] text-blue-100 uppercase font-semibold tracking-wider">KK Aktif</p>
+        <p id="stat-kk-aktif" class="text-2xl font-extrabold tracking-tight mt-0.5">0</p>
+        <p class="text-[10px] text-blue-200 mt-0.5">Kepala Keluarga</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-house-chimney text-white"></i>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-2xl shadow-md p-4 flex items-center justify-between relative overflow-hidden">
+      <div>
+        <p class="text-[11px] text-emerald-100 uppercase font-semibold tracking-wider">Anggota Hidup</p>
+        <p id="stat-anggota-hidup" class="text-2xl font-extrabold tracking-tight mt-0.5">0</p>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Jiwa Warga Aktif</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-heart-pulse text-white"></i>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white rounded-2xl shadow-md p-4 flex items-center justify-between relative overflow-hidden">
+      <div>
+        <p class="text-[11px] text-cyan-100 uppercase font-semibold tracking-wider">Total Anggota</p>
+        <p id="stat-total-anggota" class="text-2xl font-extrabold tracking-tight mt-0.5">0</p>
+        <p class="text-[10px] text-cyan-200 mt-0.5">Seluruh Riwayat</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-users text-white"></i>
+      </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl shadow-md p-4 flex items-center justify-between relative overflow-hidden">
+      <div>
+        <p class="text-[11px] text-amber-100 uppercase font-semibold tracking-wider">KK Pindah</p>
+        <p id="stat-kk-pindah" class="text-2xl font-extrabold tracking-tight mt-0.5">0</p>
+        <p class="text-[10px] text-amber-200 mt-0.5">Tidak Aktif di RT</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-truck-moving text-white"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- -- SUB-TAB -- -->
+  <div class="sub-tab-bar mb-4">
+    <button id="tab-btn-kk"
+      type="button"
+      onclick="switchWargaTab('kk')"
+      class="sub-tab-btn active flex items-center gap-2">
+      <i class="fa-solid fa-id-card"></i>
+      <span>Kepala Keluarga</span>
+    </button>
+    <button id="tab-btn-anggota"
+      type="button"
+      onclick="switchWargaTab('anggota')"
+      class="sub-tab-btn flex items-center gap-2">
+      <i class="fa-solid fa-people-group"></i>
+      <span>Anggota Keluarga</span>
+    </button>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+
+    <!-- -------- TAB 1: KEPALA KELUARGA -------- -->
+    <div id="tab-kk" class="p-4">
+      <!-- Filter & Tombol Tambah -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="kk-search" type="text" placeholder="Cari nama, NIK, no. rumah, atau alamat..."
+            oninput="filterKKTable()"
+            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400">
+        </div>
+        <select id="kk-filter-status" onchange="filterKKTable()"
+          class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+          <option value="">Semua Status KK</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Pindah">Pindah</option>
+          <option value="Meninggal">Meninggal</option>
+        </select>
+        <select id="kk-filter-rumah" onchange="filterKKTable()"
+          class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+          <option value="">Semua Status Rumah</option>
+          <option value="Tetap">Tetap (Milik Sendiri)</option>
+          <option value="Sewa">Sewa / Kontrak</option>
+          <option value="Lainnya">Lainnya / Menumpang</option>
+        </select>
+      </div>
+
+      <!-- Tabel KK -->
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="min-w-full text-sm text-gray-700">
+          <thead class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <tr>
+              <th class="px-3 py-3 text-left">Nama & NIK KK</th>
+              <th class="px-3 py-3 text-left">Alamat & No HP</th>
+              <th class="px-3 py-3 text-center">Anggota</th>
+              <th class="px-3 py-3 text-center">Status</th>
+              <th class="px-3 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-kk-body" class="divide-y divide-gray-100">
+            <tr><td colspan="5" class="text-center py-10 text-gray-400">
+              <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i>Memuat data KK...
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="kk-count" class="text-xs text-gray-400 mt-2 text-right"></p>
+    </div><!-- /tab-kk -->
+
+    <!-- -------- TAB 2: ANGGOTA KELUARGA -------- -->
+    <div id="tab-anggota" class="p-4 hidden">
+      <!-- Filter, Search & Tombol Tambah -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="anggota-search" type="text" placeholder="Cari nama anggota, NIK, atau nama KK..."
+            oninput="filterAnggotaTable()"
+            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400">
+        </div>
+        <div class="relative sm:w-72">
+          <i class="fa-solid fa-house absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <select id="anggota-filter-kk" onchange="loadAnggota(this.value)"
+            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400">
+            <option value="ALL">Semua Kepala Keluarga (Semua KK)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel Anggota -->
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="min-w-full text-sm text-gray-700">
+          <thead class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <tr>
+              <th class="px-3 py-3 text-left">Nama & NIK Anggota</th>
+              <th class="px-3 py-3 text-left">Nama KK & Hub Keluarga</th>
+              <th class="px-3 py-3 text-left">No HP</th>
+              <th class="px-3 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-anggota-body" class="divide-y divide-gray-100">
+            <tr><td colspan="4" class="text-center py-10 text-gray-400">
+              <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i>Memuat data anggota...
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="anggota-count" class="text-xs text-gray-400 mt-2 text-right"></p>
+    </div><!-- /tab-anggota -->
+  </div><!-- /card utama -->
+
+
+  <!-- -------- MODAL 1: TAMBAH / EDIT KK -------- -->
+  <div id="modal-kk" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-2xl rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="modal-header flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <h2 id="modal-kk-title" class="text-lg font-bold text-gray-800">Tambah Kepala Keluarga</h2>
+        <button type="button" onclick="closeModal('modal-kk')" class="text-gray-400 hover:text-gray-600 transition cursor-pointer p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <!-- Body Modal -->
+      <div class="modal-body overflow-y-auto px-6 py-5 flex-1">
+        <form id="form-kk" onsubmit="saveKK(event)" novalidate>
+          <input type="hidden" id="kk-id">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">No. Urut KK</label>
+              <input id="kk-no-urut" type="number" min="1" placeholder="Contoh: 1, 2, dst."
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Status Kependudukan <span class="text-red-500">*</span></label>
+              <select id="kk-status" required
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="Aktif">Aktif</option>
+                <option value="Pindah">Pindah</option>
+                <option value="Meninggal">Meninggal</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Kepala Keluarga <span class="text-red-500">*</span></label>
+              <input id="kk-nama" type="text" required placeholder="Nama lengkap kepala keluarga"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Kartu Keluarga (No. KK)</label>
+              <input id="kk-no-kk" type="text" maxlength="16" placeholder="16 digit Nomor KK"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 font-mono">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">NIK Kepala Keluarga <span class="text-red-500">*</span></label>
+              <input id="kk-nik" type="text" required maxlength="16" placeholder="16 digit NIK KTP"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 font-mono">
+            </div>
+
+            <!-- Tempat Lahir & Tanggal Lahir KK -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tempat Lahir</label>
+              <input id="kk-tempat-lahir" type="text" placeholder="Kota / Kabupaten lahir"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Lahir</label>
+              <input id="kk-tanggal-lahir" type="date"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <!-- Blok / Jalan, Nomor Rumah & Status Kepemilikan Rumah -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Blok / Nama Jalan <span class="text-red-500">*</span></label>
+              <select id="kk-blok" onchange="autoFillAlamatKK()"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="">-- Pilih Blok / Jalan --</option>
+                <option value="Jl Rambutan 2">Jl Rambutan 2</option>
+                <option value="Jl Rambutan 3">Jl Rambutan 3</option>
+                <option value="Jl Jambu">Jl Jambu</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Rumah <span class="text-red-500">*</span></label>
+              <input id="kk-no-rumah" type="text" placeholder="Contoh: 12" oninput="autoFillAlamatKK()"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Status Kepemilikan Rumah <span class="text-red-500">*</span></label>
+              <select id="kk-status-rumah" required
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="Tetap">Tetap (Milik Sendiri)</option>
+                <option value="Sewa">Sewa / Kontrak</option>
+                <option value="Lainnya">Lainnya / Menumpang</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Kewajiban Iuran RT</label>
+              <select id="kk-bebas-iuran"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="Tidak">Wajib Iuran (Normal)</option>
+                <option value="Ya">Bebas Iuran / Tidak Membayar (Dispensasi Khusus / Tidak Mampu)</option>
+                <option value="Janda">Tarif Khusus (Janda)</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Alamat Lengkap di RT <span class="text-red-500">*</span></label>
+              <textarea id="kk-alamat" required rows="2" placeholder="Nama jalan, gang, nomor rumah RT/RW"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 resize-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">No. Telepon / WhatsApp</label>
+              <div class="flex rounded-lg shadow-xs overflow-hidden border border-gray-300 focus-within:ring-2 focus-within:ring-teal-400 focus-within:border-teal-500">
+                <select id="kk-kode-negara" class="bg-gray-50 text-xs font-semibold text-gray-700 px-2 py-2 border-r border-gray-300 focus:outline-none cursor-pointer">
+                  <option value="+62" selected>+62 (ID)</option>
+                  <option value="+60">+60 (MY)</option>
+                  <option value="+65">+65 (SG)</option>
+                  <option value="+673">+673 (BN)</option>
+                  <option value="+63">+63 (PH)</option>
+                  <option value="+66">+66 (TH)</option>
+                  <option value="+84">+84 (VN)</option>
+                  <option value="+81">+81 (JP)</option>
+                  <option value="+82">+82 (KR)</option>
+                  <option value="+966">+966 (SA)</option>
+                  <option value="+886">+886 (TW)</option>
+                  <option value="+852">+852 (HK)</option>
+                  <option value="+61">+61 (AU)</option>
+                  <option value="+1">+1 (US)</option>
+                  <option value="+44">+44 (GB)</option>
+                </select>
+                <input id="kk-telp" type="tel" placeholder="8123456789"
+                  class="w-full text-sm px-3 py-2 border-0 focus:outline-none bg-white">
+              </div>
+              <p class="text-[10px] text-gray-400 mt-1">Contoh: 8123456789 (Otomatis digabung format <span class="text-teal-600 font-semibold">+628123456789</span>)</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Email</label>
+              <input id="kk-email" type="email" placeholder="email@contoh.com"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Pekerjaan</label>
+              <input id="kk-pekerjaan" type="text" placeholder="Pekerjaan / Profesi"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Masuk RT</label>
+              <input id="kk-tgl-masuk" type="date"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div id="kk-tgl-keluar-wrap" class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Keluar (Jika Pindah)</label>
+              <input id="kk-tgl-keluar" type="date"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan / Catatan</label>
+              <textarea id="kk-keterangan" rows="2" placeholder="Catatan tambahan (opsional)"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 resize-none"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- Footer Modal -->
+      <div class="modal-footer flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <button type="button" onclick="closeModal('modal-kk')"
+          class="btn btn-secondary px-4 py-2 text-sm text-gray-600 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="saveKK(event)" id="btn-save-kk"
+          class="btn btn-primary px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition shadow-sm cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Data KK
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- -------- MODAL 2: TAMBAH / EDIT ANGGOTA -------- -->
+  <div id="modal-anggota" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="modal-header flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <h2 id="modal-anggota-title" class="text-lg font-bold text-gray-800">Tambah Anggota Keluarga</h2>
+        <button type="button" onclick="closeModal('modal-anggota')" class="text-gray-400 hover:text-gray-600 transition cursor-pointer p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <!-- Body Modal -->
+      <div class="modal-body overflow-y-auto px-6 py-5 flex-1">
+        <form id="form-anggota" novalidate>
+          <input type="hidden" id="anggota-id">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Kepala Keluarga <span class="text-red-500">*</span></label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <i class="fa-solid fa-house absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                  <input id="anggota-modal-kk-display" type="text" readonly
+                    onclick="openModalCariKK()"
+                    placeholder="Klik untuk cari Kepala Keluarga..."
+                    class="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-400 font-medium text-gray-800">
+                  <input type="hidden" id="anggota-modal-kk">
+                </div>
+                <button type="button" onclick="openModalCariKK()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg transition shadow-sm cursor-pointer flex-shrink-0">
+                  <i class="fa-solid fa-magnifying-glass"></i> Cari KK
+                </button>
+              </div>
+              <p id="anggota-modal-kk-detail" class="text-xs text-teal-700 mt-1.5 hidden"></p>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Lengkap Anggota <span class="text-red-500">*</span></label>
+              <input id="anggota-nama" type="text" required placeholder="Nama lengkap anggota keluarga"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">NIK</label>
+              <input id="anggota-nik" type="text" maxlength="16" placeholder="16 digit NIK (jika ada)"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 font-mono">
+            </div>
+
+            <!-- Tempat Lahir & Tanggal Lahir Anggota -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tempat Lahir</label>
+              <input id="anggota-tempat-lahir" type="text" placeholder="Kota / Kabupaten lahir"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Lahir</label>
+              <input id="anggota-tanggal-lahir" type="date"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Jenis Kelamin</label>
+              <select id="anggota-jk"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="">-- Pilih Jenis Kelamin --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Hubungan Keluarga <span class="text-red-500">*</span></label>
+              <select id="anggota-hub" required
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="">-- Pilih Hubungan --</option>
+                <option value="Kepala Keluarga">Kepala Keluarga</option>
+                <option value="Istri">Istri</option>
+                <option value="Anak">Anak</option>
+                <option value="Menantu">Menantu</option>
+                <option value="Cucu">Cucu</option>
+                <option value="Orang Tua">Orang Tua</option>
+                <option value="Mertua">Mertua</option>
+                <option value="Saudara">Saudara</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Status Hidup</label>
+              <select id="anggota-status"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <option value="Hidup">Hidup</option>
+                <option value="Meninggal">Meninggal</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">No. Telepon / WhatsApp</label>
+              <div class="flex rounded-lg shadow-xs overflow-hidden border border-gray-300 focus-within:ring-2 focus-within:ring-teal-400 focus-within:border-teal-500">
+                <select id="anggota-kode-negara" class="bg-gray-50 text-xs font-semibold text-gray-700 px-2 py-2 border-r border-gray-300 focus:outline-none cursor-pointer">
+                  <option value="+62" selected>+62 (ID)</option>
+                  <option value="+60">+60 (MY)</option>
+                  <option value="+65">+65 (SG)</option>
+                  <option value="+673">+673 (BN)</option>
+                  <option value="+63">+63 (PH)</option>
+                  <option value="+66">+66 (TH)</option>
+                  <option value="+84">+84 (VN)</option>
+                  <option value="+81">+81 (JP)</option>
+                  <option value="+82">+82 (KR)</option>
+                  <option value="+966">+966 (SA)</option>
+                  <option value="+886">+886 (TW)</option>
+                  <option value="+852">+852 (HK)</option>
+                  <option value="+61">+61 (AU)</option>
+                  <option value="+1">+1 (US)</option>
+                  <option value="+44">+44 (GB)</option>
+                </select>
+                <input id="anggota-telp" type="tel" placeholder="8123456789"
+                  class="w-full text-sm px-3 py-2 border-0 focus:outline-none bg-white">
+              </div>
+              <p class="text-[10px] text-gray-400 mt-1">Opsional: No HP/WA anggota keluarga</p>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan</label>
+              <input id="anggota-keterangan" type="text" placeholder="Catatan opsional"
+                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400">
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- Footer Modal -->
+      <div class="flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <button type="button" onclick="closeModal('modal-anggota')"
+          class="px-4 py-2 text-sm text-gray-600 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="saveAnggota()" id="btn-save-anggota"
+          class="btn btn-primary px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition shadow-sm cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Data Anggota
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- -------- MODAL 3: DETAIL KK -------- -->
+  <div id="modal-detail-kk" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <h2 class="text-lg font-bold text-gray-800">Detail Kepala Keluarga</h2>
+        <button type="button" onclick="closeModal('modal-detail-kk')" class="text-gray-400 hover:text-gray-600 transition cursor-pointer p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div id="detail-kk-content" class="overflow-y-auto px-6 py-4 space-y-3 text-sm text-gray-700 flex-1">
+        <div class="text-center py-6 text-gray-400"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <button type="button" id="btn-cetak-detail-kk" onclick="cetakKKPDF(_currentDetailIdKK)"
+          class="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg cursor-pointer transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-file-pdf"></i> Cetak KK (PDF)
+        </button>
+        <button type="button" onclick="closeModal('modal-detail-kk')"
+          class="px-4 py-2 text-sm bg-gray-200 hover:bg-gray-300 font-medium rounded-lg cursor-pointer transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- -------- MODAL 4: CARI KEPALA KELUARGA -------- -->
+  <div id="modal-cari-kk" style="display: none;" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-teal-600"></i>
+            <span>Cari Kepala Keluarga</span>
+          </h2>
+          <p class="text-xs text-gray-500 mt-0.5">Pilih Kepala Keluarga untuk anggota yang sedang didaftarkan</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-kk')" class="text-gray-400 hover:text-gray-600 transition cursor-pointer p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="p-4 border-b border-gray-100 bg-white">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input id="cari-kk-input" type="text"
+            oninput="filterCariKK()"
+            placeholder="Ketik nama Kepala Keluarga, NIK, No. Rumah, atau alamat..."
+            class="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400">
+        </div>
+      </div>
+
+      <!-- List KK -->
+      <div class="overflow-y-auto p-4 flex-1">
+        <div id="cari-kk-list" class="space-y-2">
+          <div class="text-center py-8 text-gray-400">
+            <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block"></i>Memuat daftar KK...
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex justify-end px-6 py-3 border-t border-gray-200 bg-gray-50">
+        <button type="button" onclick="closeModal('modal-cari-kk')"
+          class="px-4 py-2 text-sm text-gray-600 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition cursor-pointer">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- -------- MODAL 5: PRATINJAU & CETAK KARTU KELUARGA (PDF) -------- -->
+  <div id="modal-pdf-kk" style="display: none;" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between p-4 border-b">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-file-pdf text-rose-600 text-lg"></i>
+          <h3 class="font-bold text-gray-800 text-base">Pratinjau Dokumen Kartu Keluarga (KK)</h3>
+        </div>
+        <button onclick="closeModal('modal-pdf-kk')" class="text-gray-400 hover:text-gray-600 text-xl cursor-pointer p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="flex-1 p-2 bg-gray-100 overflow-hidden">
+        <iframe id="iframe-pdf-kk" class="w-full h-full min-h-[500px] border-0 rounded-lg bg-white shadow-inner"></iframe>
+      </div>
+      <div class="flex items-center justify-between p-4 border-t bg-gray-50 rounded-b-2xl">
+        <span class="text-xs text-gray-500"><i class="fa-solid fa-circle-info mr-1 text-teal-600"></i> File PDF otomatis terunduh ke perangkat Anda.</span>
+        <div class="flex gap-2">
+          <button onclick="cetakIframePDF('iframe-pdf-kk')" class="px-4 py-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button onclick="closeModal('modal-pdf-kk')" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-warga -->

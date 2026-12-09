@@ -1,0 +1,589 @@
+﻿<div id="page-users" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Manajemen Pengguna & Otoritas Hak Akses</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Kelola akun pengguna, persetujuan pendaftaran baru, serta pusat persetujuan perubahan data (Edit & Hapus) oleh Ketua RT / Super Admin.</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="openModalTambahUser()" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-tambah-user">
+        <i class="fa fa-user-plus"></i> Tambah Pengguna
+      </button>
+      <button onclick="eksporPDFAkunBaru()" class="btn btn-secondary text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs" id="btn-export-pdf-user" title="Ekspor PDF daftar akun baru & kartu login warga">
+        <i class="fa fa-file-pdf text-rose-600"></i> Ekspor PDF Akun Baru
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistik Ringkasan Pengguna -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Akun</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-user-total">0 Akun</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Semua user terdaftar</p>
+      </div>
+      <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-purple-600 to-indigo-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-purple-100 uppercase tracking-wider">Pengurus / Petugas</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-user-petugas">0 Akun</h3>
+        <p class="text-[10px] text-purple-200 mt-0.5">Akses kelola sistem</p>
+      </div>
+      <i class="fa fa-user-shield text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Akun Warga</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-user-warga">0 Akun</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Akses portal mandiri</p>
+      </div>
+      <i class="fa fa-user-check text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Menunggu Approval</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-user-pending">0 Akun</h3>
+        <p class="text-[10px] text-amber-200 mt-0.5">Perlu verifikasi admin</p>
+      </div>
+      <i class="fa fa-user-clock text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Sub-tab Bar -->
+  <div class="sub-tab-bar">
+    <button id="tab-btn-users-list" onclick="switchTab('tab-btn-users-list', 'tab-panel-users-list')" class="sub-tab-btn active">
+      <i class="fa fa-users-cog mr-1"></i> Seluruh Pengguna
+    </button>
+    <button id="tab-btn-users-pending" onclick="switchTab('tab-btn-users-pending', 'tab-panel-users-pending'); loadPendingUsers();" class="sub-tab-btn">
+      <i class="fa fa-user-clock mr-1"></i> Persetujuan Akun Baru <span id="badge-pending-count" class="badge badge-red ml-1 hidden">0</span>
+    </button>
+    <button id="tab-btn-users-approval" onclick="switchTab('tab-btn-users-approval', 'tab-panel-users-approval'); loadPersetujuanData();" class="sub-tab-btn">
+      <i class="fa fa-clipboard-check mr-1"></i> Persetujuan Edit & Hapus <span id="badge-approval-queue-count" class="badge badge-red ml-1 hidden">0</span>
+    </button>
+    <button id="tab-btn-users-matrix" onclick="switchTab('tab-btn-users-matrix', 'tab-panel-users-matrix'); loadRoleAccessMatrix();" class="sub-tab-btn">
+      <i class="fa fa-shield-alt mr-1"></i> Matriks Hak Akses
+    </button>
+  </div>
+
+  <!-- PANEL 1: Seluruh Pengguna -->
+  <div id="tab-panel-users-list" data-tab-panel>
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Pengguna</th>
+              <th>NIK (Bisa Login)</th>
+              <th>Nama Akun</th>
+              <th>No. HP / WA</th>
+              <th>Email</th>
+              <th>Tingkat Akses (Role)</th>
+              <th>Status Akun</th>
+              <th>Login Terakhir</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-users">
+            <tr><td colspan="9" class="text-center py-10"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: Menunggu Persetujuan Akun Baru (Pending User Registration) -->
+  <div id="tab-panel-users-pending" data-tab-panel class="hidden">
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h4 class="font-bold text-gray-800 text-sm">Permintaan Akses Pendaftaran Baru</h4>
+          <p class="text-xs text-gray-400">Pengguna yang mencoba login ke aplikasi tetapi belum diverifikasi oleh Super Admin / Ketua RT</p>
+        </div>
+        <button onclick="loadPendingUsers()" class="btn btn-sm btn-secondary"><i class="fa fa-sync"></i> Refresh</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Pemohon & NIK</th>
+              <th>Kontak / Identitas</th>
+              <th>Tanggal Mengajukan</th>
+              <th class="text-center">Tentukan Role & Persetujuan</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pending-users">
+            <tr><td colspan="4" class="text-center py-6 text-gray-400 text-xs">Memuat antrean persetujuan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: Antrean Persetujuan Perubahan Data (Edit & Hapus) -->
+  <div id="tab-panel-users-approval" data-tab-panel class="hidden">
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="font-bold text-gray-800 text-sm">Pusat Persetujuan Perubahan Data</h4>
+          <p class="text-xs text-gray-400">Seluruh permintaan Edit & Hapus data dari staf/pengurus yang membutuhkan persetujuan Ketua RT / Super Admin</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="filter-persetujuan-status" onchange="loadPersetujuanData()" class="form-input text-xs py-1.5 w-40">
+            <option value="Semua">Semua Status</option>
+            <option value="Menunggu Persetujuan" selected>Menunggu Approval</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+          <button onclick="loadPersetujuanData()" class="btn btn-sm btn-secondary"><i class="fa fa-sync"></i></button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Pemohon</th>
+              <th>Modul & Aksi</th>
+              <th>Data Terkait</th>
+              <th>Alasan Perubahan</th>
+              <th>Status</th>
+              <th>Reviewer</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-persetujuan-list">
+            <tr><td colspan="8" class="text-center py-8 text-gray-400 text-xs">Memuat antrean persetujuan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: Matriks Hak Akses Dinamis Per Kategori User -->
+  <div id="tab-panel-users-matrix" data-tab-panel class="hidden">
+    <div class="card p-4 mb-4 bg-gradient-to-r from-indigo-50/80 to-blue-50/70 border border-indigo-200">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h4 class="font-bold text-indigo-950 text-sm flex items-center gap-2">
+            <i class="fa fa-shield-alt text-indigo-600"></i>
+            Pengaturan Checklist Hak Akses Per Kategori User
+          </h4>
+          <p class="text-xs text-indigo-800/80 mt-0.5">
+            Daftar menu &amp; sub-menu terdeteksi otomatis dari aplikasi. Centang bawaan mengikuti standar default, dan dapat ditambah atau dikurangi oleh <b>Super Admin</b>, <b>Ketua RT</b>, atau <b>Admin</b>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="resetRoleAccessMatrixAction()" id="btn-matrix-reset" class="btn btn-sm bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold">
+            <i class="fa fa-undo mr-1"></i> Reset Default
+          </button>
+          <button type="button" onclick="saveRoleAccessMatrixAction()" id="btn-matrix-save" class="btn btn-sm btn-primary font-semibold shadow-xs">
+            <i class="fa fa-save mr-1"></i> Simpan Perubahan
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-indigo-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-1">
+          <label for="matrix-role-select" class="text-xs font-bold text-indigo-900 whitespace-nowrap">Kategori User:</label>
+          <select id="matrix-role-select" onchange="onChangeMatrixRole(this.value)" class="form-input max-w-xs text-xs font-semibold bg-white">
+            <option value="Super Admin">Super Admin</option>
+            <option value="Ketua RT">Ketua RT</option>
+            <option value="Sekretaris">Sekretaris</option>
+            <option value="Bendahara">Bendahara</option>
+            <option value="Seksi Inventaris">Seksi Inventaris</option>
+            <option value="Seksi Sosial">Seksi Sosial</option>
+            <option value="Seksi 17an">Seksi 17an</option>
+            <option value="Seksi Tabungan">Seksi Tabungan</option>
+            <option value="Seksi Arisan">Seksi Arisan</option>
+            <option value="Seksi Keamanan">Seksi Keamanan</option>
+            <option value="Admin">Admin</option>
+            <option value="Petugas">Petugas</option>
+            <option value="Warga">Warga</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleAllMatrixForCurrentRole(true)" class="btn btn-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold">
+            <i class="fa fa-check-double mr-1"></i> Centang Semua
+          </button>
+          <button type="button" onclick="toggleAllMatrixForCurrentRole(false)" class="btn btn-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">
+            <i class="fa fa-times-circle mr-1"></i> Kosongkan Semua
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Menu / Sub-Menu Aplikasi</th>
+              <th>Kelompok</th>
+              <th class="text-center w-24">View<br><span class="text-[10px] font-normal text-gray-400">Lihat</span></th>
+              <th class="text-center w-24">Add<br><span class="text-[10px] font-normal text-gray-400">Tambah</span></th>
+              <th class="text-center w-24">Edit<br><span class="text-[10px] font-normal text-gray-400">Ubah</span></th>
+              <th class="text-center w-24">Delete<br><span class="text-[10px] font-normal text-gray-400">Hapus</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-role-matrix">
+            <tr><td colspan="6" class="text-center py-8 text-gray-400 text-xs">Klik tab ini untuk memuat matriks hak akses...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit User -->
+  <div id="modal-user" class="modal-overlay hidden">
+    <div class="modal-box max-w-lg">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800" id="modal-user-title">Tambah Pengguna Baru</h3>
+        <button onclick="closeModal('modal-user')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-3.5">
+        <input type="hidden" id="form-user-id">
+        <input type="hidden" id="form-user-nomorkk">
+
+        <!-- Tombol Quick Pilih dari Data Warga -->
+        <div class="bg-blue-50/70 border border-blue-200 p-3 rounded-xl flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-blue-900">Daftarkan dari Data Warga</p>
+            <p class="text-[11px] text-blue-700">Pilih warga (KK / Anggota) untuk otomatis mengisi identitas & jabatan pengurus</p>
+          </div>
+          <button type="button" onclick="bukaModalPilihWargaUser()" class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold flex-shrink-0 cursor-pointer shadow-xs">
+            <i class="fa fa-search mr-1"></i> Cari Warga
+          </button>
+        </div>
+
+        <!-- Banner Deteksi Pengurus / Warga -->
+        <div id="box-user-detection" class="hidden p-3 rounded-xl border text-xs">
+          <div class="flex items-start gap-2">
+            <i id="box-user-detection-icon" class="fa fa-info-circle text-sm mt-0.5"></i>
+            <div>
+              <p id="box-user-detection-title" class="font-bold"></p>
+              <p id="box-user-detection-desc" class="text-[11px] mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nama Lengkap -->
+        <div>
+          <label class="form-label">Nama Lengkap <span class="required">*</span></label>
+          <input type="text" id="form-user-nama" placeholder="Nama warga / pengguna" class="form-input">
+        </div>
+
+        <!-- NIK Warga (Bisa Login) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="form-label mb-0">NIK Warga (16 Digit) <span class="text-gray-400 font-normal">(Bisa Login)</span></label>
+            <span class="text-[10px] text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded">Warga tanpa HP/Email bisa login pakai NIK</span>
+          </div>
+          <input type="text" id="form-user-nik" maxlength="16" placeholder="16 digit NIK sesuai KTP / KK" class="form-input font-mono" onkeyup="this.value = this.value.replace(/[^\d]/g, '')">
+          <p class="text-[10px] text-gray-400 mt-1">Dapat digunakan warga untuk login aplikasi.</p>
+        </div>
+
+        <!-- Baris Nama Akun (Username) & Nomor HP -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="form-label">Nama Akun (Username)</label>
+            <input type="text" id="form-user-username" placeholder="cth: budi10 (tanpa spasi)" class="form-input lowercase" onkeyup="this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, '')">
+            <p class="text-[10px] text-gray-400 mt-1">Bisa digunakan saat login aplikasi (huruf kecil & angka).</p>
+          </div>
+          <div>
+            <label class="form-label">No. HP / WhatsApp <span class="text-gray-400 font-normal">(Bisa login)</span></label>
+            <div class="flex gap-1.5">
+              <select id="form-user-kode-negara" class="form-input text-xs w-24 flex-shrink-0">
+                <option value="+62">+62 (ID)</option>
+                <option value="+60">+60 (MY)</option>
+                <option value="+65">+65 (SG)</option>
+                <option value="+61">+61 (AU)</option>
+                <option value="+1">+1 (US)</option>
+              </select>
+              <input type="text" id="form-user-nohp" placeholder="8123456789" class="form-input flex-1" onkeyup="this.value = this.value.replace(/[^\d]/g, '')">
+            </div>
+            <p class="text-[10px] text-gray-400 mt-1">Bisa digunakan untuk login aplikasi.</p>
+          </div>
+        </div>
+
+        <!-- Email Akun -->
+        <div>
+          <label class="form-label">Email Akun <span class="text-gray-400 font-normal">(Bisa login)</span></label>
+          <input type="email" id="form-user-email" placeholder="contoh@gmail.com" class="form-input">
+          <p class="text-[10px] text-gray-400 mt-1">User dapat login dengan salah satu dari: NIK, Nama Akun, No. HP, atau Email.</p>
+        </div>
+
+        <!-- Role / Tingkat Otoritas -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="form-label mb-0">Tingkat Akses (Role) <span class="required">*</span></label>
+            <span class="text-[10px] text-indigo-600 font-semibold bg-indigo-50 px-2 py-0.5 rounded">Diatur oleh Super Admin / Ketua RT</span>
+          </div>
+          <select id="form-user-role" class="form-input">
+            <optgroup label="Tingkat Pimpinan & Supervisi (Approver)">
+              <option value="Super Admin">Super Admin (Akses Penuh Seluruh Sistem & Pengaturan)</option>
+              <option value="Ketua RT">Ketua RT (Supervisi, Review & Persetujuan Edit/Hapus)</option>
+            </optgroup>
+            <optgroup label="Tingkat Pengurus Operasional">
+              <option value="Sekretaris">Sekretaris (Data Warga, Pengurus, Pengumuman, Surat, Notulen)</option>
+              <option value="Bendahara">Bendahara (Iuran RT, Kas RT Utama, Kas Lain, Laporan)</option>
+              <option value="Seksi Inventaris">Seksi Inventaris (Inventaris Aset, Pembelian, Peminjaman)</option>
+              <option value="Seksi Keamanan">Seksi Keamanan (Jadwal & Presensi Ronda RT)</option>
+              <option value="Seksi Sosial">Seksi Sosial (Kas Sosial & Usulan Warga)</option>
+              <option value="Seksi 17an">Seksi 17an (Kas Kegiatan 17-an)</option>
+              <option value="Seksi Tabungan">Seksi Tabungan (Tabungan Warga RT)</option>
+              <option value="Seksi Arisan">Seksi Arisan (Arisan Warga RT)</option>
+            </optgroup>
+            <optgroup label="Akses Mandiri & Umum">
+              <option value="Warga" selected>Warga (Akses Mandiri: Papan Info, Surat, Usulan)</option>
+              <option value="Admin">Admin (Kompatibilitas)</option>
+              <option value="Petugas">Petugas (Kompatibilitas)</option>
+            </optgroup>
+          </select>
+          <p class="text-[10px] text-gray-500 mt-1">Warga non-pengurus default role Warga. Warga pengurus default sesuai jabatannya. Anda dapat mengubahnya secara manual.</p>
+        </div>
+
+        <!-- Kata Sandi / Password -->
+        <div id="wrap-form-user-password">
+          <label class="form-label flex items-center justify-between">
+            <span>Kata Sandi / Password</span>
+            <span class="text-[10px] font-semibold text-slate-500">6 - 10 Karakter</span>
+          </label>
+          <div class="relative">
+            <input type="password" id="form-user-password" placeholder="Default: Adminrt10* / Wargart10! (kosongkan untuk pakai default)" maxlength="10" class="form-input pr-10" oninput="cekPanjangPassword(this.value)">
+            <button type="button" onclick="togglePasswordVisibility('form-user-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
+              <i class="fa fa-eye"></i>
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-1 text-[10px]">
+            <span id="text-pwd-counter" class="text-gray-400">0 / 10 karakter</span>
+            <span id="text-pwd-hint" class="text-amber-600 hidden"><i class="fa fa-exclamation-circle mr-1"></i>Minimal 6 karakter</span>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-2 mt-1.5 text-[11px] text-amber-900 flex items-start gap-1.5">
+            <i class="fa fa-shield-alt text-amber-600 mt-0.5 flex-shrink-0"></i>
+            <div>
+              <p>Password default akun baru: <code class="bg-white border border-amber-300 text-amber-900 font-bold px-1 rounded">Adminrt10*</code> (Super Admin & Ketua RT) atau <code class="bg-white border border-amber-300 text-amber-900 font-bold px-1 rounded">Wargart10!</code> (Warga & role lainnya).</p>
+              <p class="text-[10px] text-amber-700 mt-0.5">Ketua RT dan Warga <b>wajib mengubah kata sandi</b> dalam <b>10 hari (sampai 23.59)</b> sebelum akun terkunci otomatis. Super Admin <b>bebas</b> mau diganti atau tidak.</p>
+            </div>
+          </div>
+          <p id="desc-edit-pwd" class="text-[10px] text-blue-600 mt-1 hidden"><i class="fa fa-info-circle mr-1"></i>Kosongkan jika tidak ingin mengubah kata sandi yang sudah ada.</p>
+        </div>
+
+        <!-- Status Akun -->
+        <div>
+          <label class="form-label">Status Akun</label>
+          <select id="form-user-status" class="form-input">
+            <option value="Aktif">Aktif (Dapat Login)</option>
+            <option value="Nonaktif">Nonaktif (Dibekukan)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-user')" class="btn btn-secondary">Batal</button>
+        <button onclick="simpanUser()" class="btn btn-primary" id="btn-save-user"><i class="fa fa-save mr-1"></i> Simpan Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pop-up Pilih Warga untuk Pendaftaran Hak Akses -->
+  <div id="modal-pilih-warga-user" class="modal-overlay hidden">
+    <div class="modal-box max-w-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-white">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base"><i class="fa fa-users text-blue-600 mr-1.5"></i> Pilih Warga untuk Diberikan Hak Akses</h3>
+          <p class="text-xs text-gray-400 mt-0.5">Pilih Kepala Keluarga atau Anggota Keluarga yang terdaftar</p>
+        </div>
+        <button onclick="closeModal('modal-pilih-warga-user')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa fa-times text-base"></i></button>
+      </div>
+
+      <!-- Filter & Search Toolbar -->
+      <div class="p-3 bg-gray-50 border-b border-gray-100 space-y-2">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+          <input type="text" id="cari-warga-user-input" onkeyup="filterWargaUserList()" placeholder="Ketik nama warga, no KK, atau no telp..." class="w-full bg-white border border-gray-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-1">
+          <button type="button" onclick="setKategoriWargaUser('semua', this)" class="btn-filter-warga active px-2.5 py-1 rounded-lg font-semibold bg-blue-600 text-white">Semua</button>
+          <button type="button" onclick="setKategoriWargaUser('kk', this)" class="btn-filter-warga px-2.5 py-1 rounded-lg font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-100">Kepala Keluarga</button>
+          <button type="button" onclick="setKategoriWargaUser('anggota', this)" class="btn-filter-warga px-2.5 py-1 rounded-lg font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-100">Anggota</button>
+          <button type="button" onclick="setKategoriWargaUser('pengurus', this)" class="btn-filter-warga px-2.5 py-1 rounded-lg font-semibold bg-white border border-gray-200 text-indigo-700 hover:bg-indigo-50">⭐ Pengurus RT Saja</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Daftar Warga -->
+      <div class="p-3 overflow-y-auto flex-1 max-h-[50vh] space-y-2" id="list-warga-user-container">
+        <div class="text-center py-10 text-gray-400 text-xs"><div class="spinner mb-2"></div> Memuat data warga...</div>
+      </div>
+
+      <div class="p-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between text-xs text-gray-500">
+        <span id="count-warga-user-info">0 Warga</span>
+        <button onclick="closeModal('modal-pilih-warga-user')" class="btn btn-sm btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reset Kata Sandi Pengguna (Khusus Super Admin / Ketua RT) -->
+  <div id="modal-reset-pwd-admin" class="modal-overlay hidden">
+    <div class="modal-box max-w-sm">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 text-sm"><i class="fa fa-key text-amber-500 mr-1.5"></i> Reset Kata Sandi Pengguna</h3>
+        <button onclick="closeModal('modal-reset-pwd-admin')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-3">
+        <input type="hidden" id="reset-pwd-user-id">
+        <div class="bg-amber-50/70 border border-amber-200 p-2.5 rounded-xl text-xs text-amber-900">
+          <p class="font-bold" id="reset-pwd-nama-user">-</p>
+          <p class="text-[11px] text-amber-700 mt-0.5" id="reset-pwd-info-user">-</p>
+        </div>
+        <div>
+          <label class="form-label flex items-center justify-between">
+            <span>Kata Sandi Baru <span class="required">*</span></span>
+            <span class="text-[10px] font-semibold text-slate-500">6 - 10 Karakter</span>
+          </label>
+          <div class="relative">
+            <input type="password" id="reset-pwd-input" placeholder="Masukkan 6-10 karakter" maxlength="10" class="form-input pr-10" oninput="cekPanjangPasswordReset(this.value)">
+            <button type="button" onclick="togglePasswordVisibility('reset-pwd-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
+              <i class="fa fa-eye"></i>
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-1 text-[10px]">
+            <span id="text-reset-pwd-counter" class="text-gray-400">0 / 10 karakter</span>
+            <span id="text-reset-pwd-hint" class="text-amber-600 hidden"><i class="fa fa-exclamation-circle mr-1"></i>Minimal 6 karakter</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-reset-pwd-admin')" class="btn btn-secondary">Batal</button>
+        <button onclick="simpanResetPasswordAction()" class="btn btn-primary bg-amber-600 hover:bg-amber-700 text-white"><i class="fa fa-check mr-1"></i> Simpan Password Baru</button>
+      </div>
+    </div>
+  </div>
+      <div class="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 class="font-bold text-gray-800 text-sm">Pusat Persetujuan Perubahan Data (Edit & Hapus)</h4>
+          <p class="text-xs text-gray-400">Seluruh proses edit dan hapus data operasional wajib melalui review dan persetujuan Ketua RT / Super Admin.</p>
+        </div>
+
+
+  <!-- Modal Detail & Proses Persetujuan Edit/Hapus -->
+  <div id="modal-detail-persetujuan" class="modal-overlay hidden">
+    <div class="modal-box max-w-2xl">
+      <div class="modal-header">
+        <div>
+          <h3 class="font-bold text-gray-800" id="detail-app-title">Detail Permohonan Perubahan Data</h3>
+          <p class="text-xs text-gray-400" id="detail-app-subtitle">Tinjau permohonan sebelum menyetujui atau menolak</p>
+        </div>
+        <button onclick="closeModal('modal-detail-persetujuan')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4 text-xs sm:text-sm">
+        <input type="hidden" id="detail-app-id">
+        
+        <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <span class="text-[10px] text-gray-400 uppercase font-semibold block">Pemohon</span>
+            <span id="detail-app-pemohon" class="font-bold text-gray-800 block">-</span>
+            <span id="detail-app-role" class="badge badge-blue text-[10px] mt-0.5 inline-block">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-gray-400 uppercase font-semibold block">Waktu Pengajuan</span>
+            <span id="detail-app-waktu" class="font-semibold text-gray-700 block">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-gray-400 uppercase font-semibold block">Modul</span>
+            <span id="detail-app-modul" class="font-bold text-gray-800 block">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-gray-400 uppercase font-semibold block">Tipe Aksi</span>
+            <span id="detail-app-aksi" class="badge badge-purple text-[10px] font-bold block w-fit">-</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label font-bold text-gray-700">Data Terkait:</label>
+          <div class="p-2.5 bg-blue-50/60 border border-blue-200 rounded-lg text-blue-900 font-semibold" id="detail-app-dataterkait">-</div>
+        </div>
+
+        <div>
+          <label class="form-label font-bold text-gray-700">Alasan Permohonan:</label>
+          <div class="p-2.5 bg-amber-50/60 border border-amber-200 rounded-lg text-gray-800 italic" id="detail-app-alasan">-</div>
+        </div>
+
+        <!-- Perbandingan Data (Untuk Edit) -->
+        <div id="detail-app-diff-section" class="hidden space-y-2">
+          <label class="form-label font-bold text-gray-700">Rincian Perubahan Data:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-red-50/50 border border-red-200 rounded-lg p-2.5">
+              <span class="font-bold text-red-700 block mb-1"><i class="fa fa-history mr-1"></i> Data Sebelum Diubah</span>
+              <pre id="detail-app-data-lama" class="whitespace-pre-wrap font-mono text-[11px] text-gray-700 max-h-48 overflow-y-auto"></pre>
+            </div>
+            <div class="bg-emerald-50/50 border border-emerald-200 rounded-lg p-2.5">
+              <span class="font-bold text-emerald-700 block mb-1"><i class="fa fa-check-circle mr-1"></i> Usulan Data Baru</span>
+              <pre id="detail-app-data-baru" class="whitespace-pre-wrap font-mono text-[11px] text-gray-700 max-h-48 overflow-y-auto"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Hasil Review (Jika sudah diproses) -->
+        <div id="detail-app-review-section" class="hidden p-3 bg-purple-50 border border-purple-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-purple-900 text-xs">Status: <span id="detail-app-status-badge">-</span></span>
+            <span class="text-[11px] text-purple-700" id="detail-app-tgl-review">-</span>
+          </div>
+          <p class="text-xs text-gray-600">Reviewer: <b id="detail-app-reviewer">-</b></p>
+          <p class="text-xs text-gray-700 mt-1">Catatan: <span id="detail-app-catatan-review" class="italic">-</span></p>
+        </div>
+
+        <!-- Input Catatan Reviewer (Khusus Ketua RT / Super Admin saat memproses) -->
+        <div id="detail-app-review-input-section" class="space-y-1">
+          <label class="form-label font-bold text-gray-700">Catatan Reviewer (Opsional):</label>
+          <input type="text" id="detail-app-catatan-input" placeholder="Masukkan catatan persetujuan atau alasan penolakan..." class="form-input">
+        </div>
+      </div>
+      <div class="modal-footer flex items-center justify-between">
+        <div>
+          <button id="btn-app-cancel-own" onclick="batalPermohonanAction()" class="btn btn-secondary text-rose-600 hover:text-rose-700 hidden">
+            <i class="fa fa-ban mr-1"></i> Batalkan Permohonan
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('modal-detail-persetujuan')" class="btn btn-secondary">Tutup</button>
+          <button id="btn-app-reject" onclick="prosesApprovalAction('Ditolak')" class="btn btn-danger hidden">
+            <i class="fa fa-times mr-1"></i> Tolak Permohonan
+          </button>
+          <button id="btn-app-approve" onclick="prosesApprovalAction('Disetujui')" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 text-white hidden">
+            <i class="fa fa-check mr-1"></i> Setujui & Terapkan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pratinjau Dokumen PDF Akun Baru -->
+  <div id="modal-preview-pdf-user" class="modal-overlay hidden">
+    <div class="modal-box max-w-4xl max-h-[95vh] flex flex-col p-0 overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-white">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base"><i class="fa fa-file-pdf text-rose-600 mr-1.5"></i> Pratinjau Dokumen Daftar Akun Baru & Kartu Login</h3>
+          <p class="text-xs text-gray-400 mt-0.5" id="pdf-user-subtitle">Siap dicetak atau disimpan sebagai file PDF</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="cetakPDFUserIframe()" class="btn btn-sm btn-primary bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer shadow-xs">
+            <i class="fa fa-print mr-1"></i> Cetak / Simpan PDF
+          </button>
+          <button onclick="closeModal('modal-preview-pdf-user')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa fa-times text-base"></i></button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 p-2 sm:p-4 overflow-hidden flex flex-col">
+        <iframe id="iframe-pdf-user" class="w-full flex-1 bg-white border border-gray-300 rounded-xl shadow-xs min-h-[60vh]"></iframe>
+      </div>
+      <div class="p-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between text-xs text-gray-500">
+        <span>Gunakan dialog cetak browser (Ctrl+P) untuk menyimpan dalam format PDF.</span>
+        <button onclick="closeModal('modal-preview-pdf-user')" class="btn btn-sm btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</div>

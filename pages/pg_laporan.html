@@ -1,0 +1,480 @@
+﻿<div id="page-laporan" class="page-content">
+  <!-- â”€â”€ HEADER HALAMAN â”€â”€ -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 no-print">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Pusat Laporan & Rekapitulasi RT</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Laporan transparansi keuangan, tunggakan iuran, aset inventaris, dan rekapitulasi bulanan siap cetak</p>
+  </div>
+
+  <!-- â”€â”€ ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER â”€â”€ -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="window.print()" class="btn btn-export-pdf shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer">
+        <i class="fa fa-print"></i> Cetak / PDF Laporan
+      </button>
+      <button onclick="if(typeof eksporLaporanAktifExcel==='function'){eksporLaporanAktifExcel();}else{window.print();}" class="btn btn-export-excel shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer">
+        <i class="fa fa-file-excel"></i> Export Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Sub-tab Bar Laporan -->
+  <div class="sub-tab-bar no-print">
+    <button id="tab-btn-lap-kas" onclick="switchTab('tab-btn-lap-kas', 'tab-panel-lap-kas'); loadLaporanKasUI();" class="sub-tab-btn active">
+      <i class="fa fa-wallet mr-1"></i> Kas & Arus Kas
+    </button>
+    <button id="tab-btn-lap-iuran" onclick="switchTab('tab-btn-lap-iuran', 'tab-panel-lap-iuran'); loadLaporanIuranUI();" class="sub-tab-btn">
+      <i class="fa fa-receipt mr-1"></i> Iuran & Tunggakan
+    </button>
+    <button id="tab-btn-lap-tabungan" onclick="switchTab('tab-btn-lap-tabungan', 'tab-panel-lap-tabungan'); loadLaporanTabunganUI();" class="sub-tab-btn">
+      <i class="fa fa-piggy-bank mr-1"></i> Tabungan Warga
+    </button>
+    <button id="tab-btn-lap-warga" onclick="switchTab('tab-btn-lap-warga', 'tab-panel-lap-warga'); loadLaporanWargaUI();" class="sub-tab-btn">
+      <i class="fa fa-users mr-1"></i> Data Warga
+    </button>
+    <button id="tab-btn-lap-inventaris" onclick="switchTab('tab-btn-lap-inventaris', 'tab-panel-lap-inventaris'); loadLaporanInventarisUI();" class="sub-tab-btn">
+      <i class="fa fa-boxes mr-1"></i> Aset & Inventaris
+    </button>
+    <button id="tab-btn-lap-bulanan" onclick="switchTab('tab-btn-lap-bulanan', 'tab-panel-lap-bulanan'); loadLaporanBulananUI();" class="sub-tab-btn">
+      <i class="fa fa-calendar-check mr-1"></i> Laporan Bulanan (PDF)
+    </button>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       PANEL 1: LAPORAN KAS & 5 SUB-KAS
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="tab-panel-lap-kas" data-tab-panel>
+    <div class="card mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm">Rekapitulasi Saldo 5 Pos Kas RT</h3>
+          <p class="text-[11px] text-gray-400">Posisi saldo kas riil per sub-kas RT berjalan</p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Buku Kas Berjalan</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="lap-kas-subkas-boxes">
+        <div class="p-4 bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl shadow-sm text-center relative overflow-hidden">
+          <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Kas Utama</p>
+          <p class="text-lg sm:text-xl font-black text-white mt-1" id="lap-kas-val-utama">Rp 0</p>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl shadow-sm text-center relative overflow-hidden">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Kas Sosial</p>
+          <p class="text-lg sm:text-xl font-black text-white mt-1" id="lap-kas-val-sosial">Rp 0</p>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl shadow-sm text-center relative overflow-hidden">
+          <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Kas 17-an</p>
+          <p class="text-lg sm:text-xl font-black text-white mt-1" id="lap-kas-val-17an">Rp 0</p>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-2xl shadow-sm text-center relative overflow-hidden">
+          <p class="text-[11px] font-semibold text-purple-100 uppercase tracking-wider">Kas Inventaris</p>
+          <p class="text-lg sm:text-xl font-black text-white mt-1" id="lap-kas-val-inventaris">Rp 0</p>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl shadow-sm text-center relative overflow-hidden">
+          <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Kas Lain-Lain</p>
+          <p class="text-lg sm:text-xl font-black text-white mt-1" id="lap-kas-val-lain">Rp 0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Arus Kas 12 Bulan -->
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/50">
+        <div>
+          <h4 class="font-bold text-gray-800 text-sm flex items-center gap-1.5" id="lap-kas-title-tahun">
+            <i class="fa fa-chart-line text-teal-600"></i>
+            <span>Arus Kas Per Bulan (Tahun Berjalan)</span>
+          </h4>
+          <p class="text-[11px] text-gray-400 mt-0.5">Rincian mutasi pemasukan, pengeluaran & saldo kumulatif bulanan</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 shadow-2xs">
+            <label for="filter-lap-kas-tahun" class="text-xs font-semibold text-gray-600 flex items-center gap-1 whitespace-nowrap">
+              <i class="fa fa-calendar-alt text-teal-600"></i> Tahun:
+            </label>
+            <select id="filter-lap-kas-tahun" onchange="loadLaporanKasUI()" class="text-xs font-bold text-teal-800 bg-transparent border-0 focus:outline-none cursor-pointer">
+              <!-- Diisi otomatis oleh JavaScript -->
+            </select>
+          </div>
+          <span class="text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg whitespace-nowrap shadow-2xs" id="lap-kas-saldo-akhir">Saldo Bersih: Rp 0</span>
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th class="text-right">Total Pemasukan</th>
+              <th class="text-right">Total Pengeluaran</th>
+              <th class="text-right">Surplus / Defisit</th>
+              <th class="text-right">Saldo Kumulatif</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-lap-kas-bulan">
+            <tr><td colspan="5" class="text-center py-6 text-gray-400 text-xs">Memuat data kas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       PANEL 2: LAPORAN IURAN & DAFTAR TUNGGAKAN
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="tab-panel-lap-iuran" data-tab-panel class="hidden">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Tingkat Kepatuhan</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-iuran-kepatuhan">0%</h3>
+          <p class="text-[10px] text-emerald-200 mt-0.5"><span id="lap-iuran-lunas-count">0</span> KK Lunas</p>
+        </div>
+        <i class="fa fa-chart-line text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Nominal Terkumpul</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-iuran-nominal-terkumpul">Rp 0</h3>
+          <p class="text-[10px] text-blue-200 mt-0.5">Sudah masuk buku kas</p>
+        </div>
+        <i class="fa fa-receipt text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Iuran Dicicil</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-iuran-cicilan-count">0 KK</h3>
+          <p class="text-[10px] text-amber-200 mt-0.5">Pembayaran bertahap</p>
+        </div>
+        <i class="fa fa-coins text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Warga Menunggak</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-iuran-menunggak-count">0 KK</h3>
+          <p class="text-[10px] text-rose-200 font-medium mt-0.5" id="lap-iuran-total-tunggakan">Rp 0</p>
+        </div>
+        <i class="fa fa-exclamation-triangle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- Tabel Daftar Tunggakan Iuran Per Warga -->
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h4 class="font-bold text-gray-800 text-sm">Daftar Warga dengan Tunggakan Iuran</h4>
+          <p class="text-xs text-gray-400">Rincian warga yang belum melunasi atau masih dalam proses cicilan iuran</p>
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Nomor KK</th>
+              <th>Nama Kepala Keluarga</th>
+              <th>Jumlah Bulan Nunggak</th>
+              <th>Rincian Periode</th>
+              <th class="text-right">Total Tunggakan (Rp)</th>
+              <th class="text-center">Aksi Bayar</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-lap-tunggakan">
+            <tr><td colspan="7" class="text-center py-6 text-gray-400 text-xs">Memuat data tunggakan warga...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       PANEL 3: LAPORAN TABUNGAN WARGA
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="tab-panel-lap-tabungan" data-tab-panel class="hidden">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+      <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Seluruh Tabungan</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-tab-total">Rp 0</h3>
+          <p class="text-[10px] text-blue-200 mt-0.5">Saldo riil terkumpul</p>
+        </div>
+        <i class="fa fa-piggy-bank text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-indigo-100 uppercase tracking-wider">Rata-rata Saldo Per Warga</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-tab-rata">Rp 0</h3>
+          <p class="text-[10px] text-indigo-200 mt-0.5">Rata-rata per buku tabungan</p>
+        </div>
+        <i class="fa fa-calculator text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Jumlah Rekening Aktif</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-tab-rekening">0</h3>
+          <p class="text-[10px] text-emerald-200 mt-0.5">Pemilik rekening aktif</p>
+        </div>
+        <i class="fa fa-check-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+    </div>
+
+    <div class="card p-0 overflow-hidden">
+      <div class="p-4 border-b border-gray-100">
+        <h4 class="font-bold text-gray-800 text-sm">Daftar Saldo Tabungan Warga (Urutan Tertinggi)</h4>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Peringkat</th>
+              <th>Nama Warga</th>
+              <th>Nomor KK</th>
+              <th class="text-right">Total Setoran</th>
+              <th class="text-right">Total Penarikan</th>
+              <th class="text-right">Saldo Tabungan</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-lap-tabungan">
+            <tr><td colspan="6" class="text-center py-6 text-gray-400 text-xs">Memuat data tabungan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       PANEL 4: LAPORAN WARGA & DEMOGRAFI
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="tab-panel-lap-warga" data-tab-panel class="hidden">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total KK Terdata</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-warga-total-kk">0</h3>
+          <p class="text-[10px] text-blue-200 mt-0.5">Seluruh KK terdaftar</p>
+        </div>
+        <i class="fa fa-address-card text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">KK Status Aktif</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-warga-aktif-kk">0</h3>
+          <p class="text-[10px] text-emerald-200 mt-0.5">Domisili aktif</p>
+        </div>
+        <i class="fa fa-home text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">KK Pindah / Keluar</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-warga-pindah-kk">0</h3>
+          <p class="text-[10px] text-amber-200 mt-0.5">Non-aktif / mutasi</p>
+        </div>
+        <i class="fa fa-walking text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-cyan-100 uppercase tracking-wider">Total Jiwa Anggota</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-warga-total-anggota">0</h3>
+          <p class="text-[10px] text-cyan-200 mt-0.5">Jiwa penduduk RT</p>
+        </div>
+        <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card">
+        <h4 class="font-bold text-gray-800 text-sm mb-3">Distribusi Pekerjaan Warga</h4>
+        <div id="box-distribusi-pekerjaan" class="space-y-2 text-xs">
+          <p class="text-gray-400">Memuat pekerjaan...</p>
+        </div>
+      </div>
+      <div class="card">
+        <h4 class="font-bold text-gray-800 text-sm mb-3">Status Kependudukan</h4>
+        <div id="box-distribusi-status" class="space-y-2 text-xs">
+          <p class="text-gray-400">Memuat status...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       PANEL 5: LAPORAN INVENTARIS
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="tab-panel-lap-inventaris" data-tab-panel class="hidden">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Jenis Aset</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-inv-total-jenis">0</h3>
+          <p class="text-[10px] text-blue-200 mt-0.5">Model barang terdata</p>
+        </div>
+        <i class="fa fa-boxes text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Nilai Aset RT</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-inv-total-nilai">Rp 0</h3>
+          <p class="text-[10px] text-emerald-200 mt-0.5">Estimasi valuasi aset</p>
+        </div>
+        <i class="fa fa-money-bill-wave text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Pinjaman Aktif</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-inv-pinjam-aktif">0</h3>
+          <p class="text-[10px] text-amber-200 mt-0.5">Sedang dibawa warga</p>
+        </div>
+        <i class="fa fa-hand-holding text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Pinjaman Overdue</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-inv-pinjam-overdue">0</h3>
+          <p class="text-[10px] text-rose-200 mt-0.5">Terlambat dikembalikan</p>
+        </div>
+        <i class="fa fa-clock text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+    </div>
+
+    <div class="card p-0 overflow-hidden">
+      <div class="p-4 border-b border-gray-100">
+        <h4 class="font-bold text-gray-800 text-sm">Daftar Buku Inventaris & Nilai Aset</h4>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th>Stok</th>
+              <th>Kondisi</th>
+              <th class="text-right">Harga Beli</th>
+              <th class="text-right">Total Nilai</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-lap-inventaris">
+            <tr><td colspan="7" class="text-center py-6 text-gray-400 text-xs">Memuat inventaris...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       PANEL 6: LAPORAN BULANAN RESMI (PDF-READY)
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="tab-panel-lap-bulanan" data-tab-panel class="hidden">
+    <div class="card p-4 mb-6 no-print">
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <label class="text-xs text-gray-500 font-medium block mb-1">Pilih Bulan</label>
+          <select id="select-lap-bulan" class="form-input text-xs py-1.5">
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11" selected>November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 font-medium block mb-1">Tahun</label>
+          <input type="number" id="input-lap-tahun" value="2026" class="form-input text-xs py-1.5 w-24">
+        </div>
+        <div class="self-end">
+          <button onclick="loadLaporanBulananUI()" class="btn btn-primary text-xs py-2">
+            <i class="fa fa-sync"></i> Tampilkan Laporan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AREA CETAK LAPORAN BULANAN -->
+    <div class="card p-8 bg-white border border-gray-200 shadow-md max-w-4xl mx-auto">
+      <div class="text-center border-b-2 border-gray-800 pb-3 mb-6">
+        <h2 class="text-lg font-bold uppercase tracking-wider text-gray-900" id="lap-bul-header-rt">LAPORAN BULANAN RUKUN TETANGGA</h2>
+        <h3 class="text-sm font-semibold uppercase text-teal-800 mt-0.5" id="lap-bul-periode-title">PERIODE BULAN NOVEMBER 2026</h3>
+      </div>
+
+      <!-- Ringkasan Eksekutif -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 text-xs">
+        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <p class="text-gray-500">Iuran Terkumpul</p>
+          <p class="text-base font-bold text-teal-800 mt-0.5" id="lap-bul-iuran-terkumpul">Rp 0</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <p class="text-gray-500">Pemasukan Kas</p>
+          <p class="text-base font-bold text-emerald-700 mt-0.5" id="lap-bul-kas-masuk">Rp 0</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <p class="text-gray-500">Pengeluaran Kas</p>
+          <p class="text-base font-bold text-rose-600 mt-0.5" id="lap-bul-kas-keluar">Rp 0</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <p class="text-gray-500">Surplus / Defisit</p>
+          <p class="text-base font-bold text-gray-800 mt-0.5" id="lap-bul-surplus">Rp 0</p>
+        </div>
+      </div>
+
+      <!-- Statistik Pelayanan -->
+      <div class="p-4 bg-teal-50/50 rounded-xl border border-teal-100 mb-6 text-xs grid grid-cols-3 gap-2 text-center">
+        <div>
+          <span class="text-gray-500 block">Surat Diterbitkan</span>
+          <span class="text-lg font-bold text-teal-900" id="lap-bul-stat-surat">0 Surat</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Pengumuman Dibuat</span>
+          <span class="text-lg font-bold text-teal-900" id="lap-bul-stat-pengumuman">0 Informasi</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Musyawarah / Rapat</span>
+          <span class="text-lg font-bold text-teal-900" id="lap-bul-stat-rapat">0 Kali</span>
+        </div>
+      </div>
+
+      <!-- Rincian Transaksi Kas Bulan Ini -->
+      <h4 class="font-bold text-gray-800 text-xs uppercase tracking-wide mb-2">Rincian Transaksi Kas Selama Periode Ini:</h4>
+      <div class="table-container border rounded-xl overflow-hidden mb-6">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Pos Kas</th>
+              <th>Jenis</th>
+              <th>Kategori & Deskripsi</th>
+              <th class="text-right">Nominal (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-lap-bulanan-kas">
+            <tr><td colspan="5" class="text-center py-4 text-gray-400 text-xs">Belum ada transaksi di bulan ini</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TTD Pengurus Laporan -->
+      <div class="flex justify-between items-center text-xs pt-6 border-t border-gray-200">
+        <div class="text-center w-40">
+          <p class="text-gray-500 mb-1">Bendahara RT,</p>
+          <div class="h-16"></div>
+          <p class="font-bold underline text-gray-800">( Bendahara RT )</p>
+        </div>
+        <div class="text-center w-40">
+          <p class="text-gray-500 mb-1">Ketua RT,</p>
+          <div class="h-16"></div>
+          <p class="font-bold underline text-gray-800" id="lap-bul-ttd-ketua">Ketua RT</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap initialization for Laporan -->
+<script>
+  if (typeof window.initLaporanPage === 'function') {
+    setTimeout(window.initLaporanPage, 50);
+  }
+</script>

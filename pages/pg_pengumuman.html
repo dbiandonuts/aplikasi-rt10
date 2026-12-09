@@ -1,0 +1,199 @@
+﻿<div id="page-pengumuman" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Papan Pengumuman RT</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Informasi resmi, agenda kegiatan, kerja bakti, dan edaran untuk seluruh warga</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap" id="div-btn-tambah-pengumuman">
+      <button onclick="openModalTambahPengumuman()" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer">
+        <i class="fa fa-plus-circle"></i> Buat Pengumuman
+      </button>
+      <button onclick="openModalKelolaKategoriPengumuman()" class="btn btn-secondary text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-kelola-kategori-pengumuman">
+        <i class="fa fa-sliders text-indigo-600"></i> Kelola Kategori
+      </button>
+      <button onclick="exportPengumumanPDF()" class="btn btn-secondary text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-export-pengumuman-pdf" title="Ekspor rekapitulasi pengumuman ke PDF">
+        <i class="fa fa-file-pdf text-rose-600"></i> Ekspor PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistik Ringkasan Pengumuman RT -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Pengumuman</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-pengumuman-total">0 Informasi</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Semua edaran & agenda</p>
+      </div>
+      <i class="fa fa-newspaper text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Pengumuman Aktif</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-pengumuman-aktif">0 Tayang</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Sedang tampil di portal warga</p>
+      </div>
+      <i class="fa fa-broadcast-tower text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Penting & Kegiatan</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-pengumuman-penting">0 Informasi</h3>
+        <p class="text-[10px] text-amber-200 mt-0.5">Prioritas & agenda RT</p>
+      </div>
+      <i class="fa fa-exclamation-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Filter & Kategori -->
+  <div class="card p-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="relative">
+        <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+        <input type="text" id="filter-pengumuman-search" oninput="filterPengumuman()" placeholder="Cari judul atau isi..." class="form-input pl-9 text-xs">
+      </div>
+      <div>
+        <select id="filter-pengumuman-kategori" onchange="filterPengumuman()" class="form-input text-xs">
+          <option value="Semua">Semua Kategori</option>
+          <option value="Umum">Umum</option>
+          <option value="Penting">Penting / Darurat</option>
+          <option value="Kegiatan / Acara">Kegiatan / Acara</option>
+          <option value="Kerja Bakti">Kerja Bakti</option>
+          <option value="Keamanan">Keamanan</option>
+          <option value="Keuangan">Keuangan</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-pengumuman-bulan" onchange="filterPengumuman()" class="form-input text-xs">
+          <option value="">Semua Bulan</option>
+          <option value="1">01 - Januari</option>
+          <option value="2">02 - Februari</option>
+          <option value="3">03 - Maret</option>
+          <option value="4">04 - April</option>
+          <option value="5">05 - Mei</option>
+          <option value="6">06 - Juni</option>
+          <option value="7">07 - Juli</option>
+          <option value="8">08 - Agustus</option>
+          <option value="9">09 - September</option>
+          <option value="10">10 - Oktober</option>
+          <option value="11">11 - November</option>
+          <option value="12">12 - Desember</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-pengumuman-tahun" onchange="filterPengumuman()" class="form-input text-xs">
+          <option value="">Semua Tahun</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-pengumuman-status" onchange="filterPengumuman()" class="form-input text-xs font-semibold">
+          <option value="Ditayangkan">Status: Ditayangkan</option>
+          <option value="Tidak Ditayangkan">Status: Tidak Ditayangkan / Kedaluwarsa</option>
+          <option value="Semua">Semua Status Pengumuman</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daftar Pengumuman (Card Feed Layout) -->
+  <div id="list-pengumuman-container" class="space-y-4">
+    <div class="text-center py-12"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Modal Buat / Edit Pengumuman -->
+  <div id="modal-pengumuman" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800" id="modal-pengumuman-title">Buat Pengumuman Baru</h3>
+        <button onclick="closeModal('modal-pengumuman')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-3">
+        <input type="hidden" id="form-pengumuman-id">
+        <div>
+          <label class="form-label">Judul Pengumuman <span class="required">*</span></label>
+          <input type="text" id="form-pengumuman-judul" placeholder="Contoh: Kerja Bakti Menyambut HUT RI" class="form-input font-medium">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="form-label mb-0">Kategori</label>
+              <button type="button" id="btn-kelola-kategori-pengumuman-modal" onclick="openModalKelolaKategoriPengumuman()" class="text-xs text-teal-700 hover:text-teal-900 font-semibold flex items-center gap-1 cursor-pointer bg-teal-50 px-2 py-0.5 rounded border border-teal-200" title="Kelola Kategori Pengumuman">
+                <i class="fa fa-cog text-teal-600"></i> Kelola
+              </button>
+            </div>
+            <select id="form-pengumuman-kategori" class="form-input">
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Tanggal Kedaluwarsa (Opsional)</label>
+            <input type="date" id="form-pengumuman-expire" class="form-input">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Isi Pengumuman <span class="required">*</span></label>
+          <textarea id="form-pengumuman-isi" rows="6" placeholder="Tuliskan detail pengumuman secara lengkap..." class="form-input text-sm leading-relaxed"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label">Penulis / Pengirim</label>
+            <input type="text" id="form-pengumuman-penulis" class="form-input">
+          </div>
+          <div>
+            <label class="form-label font-semibold text-gray-700">Aksi / Status Tayang <span class="required">*</span></label>
+            <select id="form-pengumuman-status" class="form-input font-medium">
+              <option value="Ditayangkan">Ditayangkan (Tampil di Portal Warga)</option>
+              <option value="Tidak Ditayangkan">Tidak Ditayangkan (Disembunyikan)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-pengumuman')" class="btn btn-secondary">Batal</button>
+        <button onclick="simpanPengumuman()" class="btn btn-primary" id="btn-save-pengumuman"><i class="fa fa-paper-plane"></i> Terbitkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Kategori Pengumuman -->
+  <div id="modal-kelola-kategori-pengumuman" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-tags text-teal-600"></i> Kelola Kategori Pengumuman
+          </h3>
+          <p class="text-[11px] text-gray-500">Khusus Otorisasi: Admin atau Pengurus RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-kelola-kategori-pengumuman')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 bg-teal-50/40">
+        <label class="form-label text-xs font-semibold text-gray-700 mb-1.5 block">Tambah Kategori Baru</label>
+        <div class="flex gap-2">
+          <input type="text" id="inp-tambah-kategori-pengumuman" placeholder="Contoh: Kerja Bakti / Keamanan..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-white" onkeydown="if(event.key==='Enter') tambahKategoriPengumumanBaru()">
+          <button type="button" onclick="tambahKategoriPengumumanBaru()" class="btn btn-primary text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shadow-sm" id="btn-tambah-kategori-pengumuman">
+            <i class="fa fa-plus"></i> Tambah
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body p-4 overflow-y-auto flex-1 space-y-2">
+        <p class="text-xs font-bold text-gray-600 uppercase mb-2">Daftar Kategori Tersedia</p>
+        <div id="list-kelola-kategori-pengumuman-container" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden bg-white">
+          <!-- Render dinamis kategori -->
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+        <button type="button" onclick="resetKategoriPengumumanKeDefault()" class="btn btn-sm btn-secondary text-xs text-amber-700 hover:text-amber-900 border border-amber-300 bg-amber-50 cursor-pointer flex items-center gap-1" title="Kembalikan daftar ke kategori standar">
+          <i class="fa fa-rotate-left"></i> Reset Standar
+        </button>
+        <button type="button" onclick="closeModal('modal-kelola-kategori-pengumuman')" class="btn btn-secondary text-xs cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+</div>

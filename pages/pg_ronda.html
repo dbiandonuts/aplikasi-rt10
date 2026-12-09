@@ -1,0 +1,554 @@
+﻿<div id="page-ronda" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 no-print">
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div>
+        <h2 class="text-xl lg:text-2xl font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-shield-alt text-teal-600"></i>
+          <span>Jadwal & Presensi Ronda Malam RT</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">Pengelolaan kelompok ronda warga, jadwal giliran siskamling, presensi kehadiran pos ronda, dan cetak jadwal resmi PDF</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button type="button" onclick="openModalTambahKelompokRonda()" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-tambah-kelompok-ronda">
+        <i class="fa fa-plus-circle"></i> Tambah Kelompok Ronda
+      </button>
+      <button type="button" onclick="openModalCatatPresensiRonda()" class="btn btn-secondary text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-catat-presensi-ronda">
+        <i class="fa fa-clipboard-check text-teal-600"></i> Catat Kehadiran Ronda
+      </button>
+      <button type="button" onclick="cetakJadwalRondaPDF()" class="btn btn-secondary text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-cetak-jadwal-pdf">
+        <i class="fa fa-print text-indigo-600"></i> Cetak Jadwal Ronda (PDF)
+      </button>
+      <button type="button" onclick="cetakBlangkoPresensiRondaPDF()" class="btn btn-secondary text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-blangko-presensi-pdf">
+        <i class="fa fa-file-alt text-amber-600"></i> Blangko Presensi Pos Ronda
+      </button>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="loadRondaData()" class="px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl border border-gray-200 cursor-pointer flex items-center gap-1">
+        <i class="fa fa-sync"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- ── KARTU STATISTIK RINGKAS RONDA ── -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 no-print">
+    <!-- Total Kelompok -->
+    <div class="bg-gradient-to-br from-teal-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-teal-100 uppercase tracking-wider">Total Kelompok</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-ronda-total-kelompok">0</h3>
+        <p class="text-[10px] text-teal-200 mt-0.5">Kelompok siskamling aktif</p>
+      </div>
+      <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Total Personel / Anggota -->
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Personel</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-ronda-total-personel">0</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Warga bertugas ronda</p>
+      </div>
+      <i class="fa fa-user-shield text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Jadwal Ronda Malam Ini -->
+    <div class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-indigo-100 uppercase tracking-wider">Giliran Hari Ini</p>
+        <h3 class="text-sm sm:text-base font-bold text-white mt-1 truncate" id="stat-ronda-hari-ini">-</h3>
+        <p class="text-[10px] text-indigo-200 mt-0.5" id="stat-ronda-koordinator-hari-ini">Koordinator: -</p>
+      </div>
+      <i class="fa fa-moon text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Total Log Presensi -->
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Rekap Presensi</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-ronda-total-presensi">0</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Catatan kehadiran tersimpan</p>
+      </div>
+      <i class="fa fa-clipboard-check text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Sub-tab Bar Ronda -->
+  <div class="sub-tab-bar no-print mb-6">
+    <button id="tab-btn-ronda-jadwal" onclick="switchTab('tab-btn-ronda-jadwal', 'tab-panel-ronda-jadwal')" class="sub-tab-btn active">
+      <i class="fa fa-calendar-alt mr-1"></i> Jadwal & Kelompok Ronda
+    </button>
+    <button id="tab-btn-ronda-presensi" onclick="switchTab('tab-btn-ronda-presensi', 'tab-panel-ronda-presensi')" class="sub-tab-btn">
+      <i class="fa fa-history mr-1"></i> Riwayat Daftar Hadir (Presensi)
+    </button>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 1: JADWAL & KELOMPOK RONDA
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-ronda-jadwal" data-tab-panel>
+    <!-- ── TABEL 1: DAFTAR KELOMPOK RONDA ── -->
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-users text-teal-600"></i>
+            <span>Daftar Kelompok Ronda</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Kelompok siskamling warga dan susunan personel anggota ronda RT 10 RW 06</p>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="relative">
+            <i class="fa fa-search absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+            <input type="text" id="filter-ronda-search" oninput="filterKelompokRonda()" placeholder="Cari nama kelompok, koordinator, anggota..." class="form-input pl-8 py-1.5 text-xs w-60">
+          </div>
+          <button type="button" id="btn-tambah-kelompok-ronda" onclick="openModalTambahKelompokRonda()" class="btn btn-sm btn-primary text-xs flex items-center gap-1.5 cursor-pointer">
+            <i class="fa fa-plus-circle"></i> Tambah Kelompok Ronda
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="w-full">
+          <thead>
+            <tr>
+              <th class="w-12 text-center">NO</th>
+              <th class="w-48">NAMA KELOMPOK</th>
+              <th class="w-48">KOORDINATOR</th>
+              <th>ANGGOTA KELOMPOK</th>
+              <th class="text-center w-28">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-daftar-kelompok-ronda">
+            <tr><td colspan="5" class="text-center py-10"><div class="spinner"></div><p class="text-xs text-gray-400 mt-2">Memuat daftar kelompok ronda...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── TABEL 2: FORM PENUGASAN JADWAL RONDA & TABEL JADWAL RONDA ── -->
+    <div id="card-form-jadwal-ronda" class="card p-5 mb-6 border border-teal-100 bg-gradient-to-br from-white via-teal-50/10 to-white shadow-sm">
+      <div class="border-b border-gray-100 pb-3 mb-4 flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-calendar-check text-teal-600"></i>
+            <span>Form Penugasan Jadwal Ronda</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Tentukan kelompok yang bertugas ronda untuk tanggal pelaksanaan tertentu (<strong class="text-teal-700">Setiap 1 tanggal, 1 kelompok ronda</strong>)</p>
+        </div>
+      </div>
+
+      <!-- Form Input Jadwal Ronda -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end mb-5 bg-white p-4 rounded-xl border border-gray-200">
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Tanggal Pelaksanaan Ronda <span class="text-red-500">*</span></label>
+          <input type="date" id="form-jadwal-tanggal" onchange="onTanggalJadwalChanged()" class="form-input w-full text-xs font-medium">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Hari Pelaksanaan (Otomatis)</label>
+          <input type="text" id="form-jadwal-hari" readonly class="form-input w-full text-xs font-bold bg-gray-50 text-teal-800">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Kelompok Ronda <span class="text-red-500">*</span></label>
+          <div class="flex gap-1.5">
+            <input type="hidden" id="form-jadwal-id-kelompok">
+            <input type="text" id="form-jadwal-nama-kelompok" readonly placeholder="Pilih Kelompok..." class="form-input flex-1 text-xs bg-gray-50 font-medium">
+            <button type="button" onclick="openModalPilihKelompokJadwal()" class="px-2.5 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg cursor-pointer flex items-center gap-1 shrink-0" title="Cari Kelompok Ronda">
+              <i class="fa fa-search"></i> Cari
+            </button>
+          </div>
+        </div>
+        <div>
+          <button type="button" onclick="simpanJadwalRondaAction()" id="btn-save-jadwal-ronda" class="btn btn-primary w-full text-xs py-2.5 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+            <i class="fa fa-save"></i> Simpan Jadwal Ronda
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabel Jadwal Pelaksanaan Ronda -->
+      <div class="border-t border-gray-100 pt-4">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa fa-list-alt text-teal-600"></i>
+            <span>Tabel Jadwal Pelaksanaan Ronda</span>
+            <span id="badge-count-jadwal-ronda" class="text-[10px] bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded-full">0 Jadwal</span>
+          </h4>
+          <span class="text-[11px] text-gray-500 italic">* Setiap 1 tanggal, 1 kelompok ronda bertugas</span>
+        </div>
+
+        <div class="table-container bg-white rounded-xl border border-gray-200">
+          <table class="w-full">
+            <thead>
+              <tr>
+                <th class="w-12 text-center">NO</th>
+                <th class="w-32">TANGGAL</th>
+                <th class="w-24">HARI</th>
+                <th class="w-44">NAMA KELOMPOK</th>
+                <th class="w-48">KOORDINATOR</th>
+                <th>ANGGOTA KELOMPOK / PERSONEL</th>
+                <th class="text-center w-20">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-jadwal-pelaksanaan-ronda">
+              <tr><td colspan="7" class="text-center py-8"><div class="spinner"></div><p class="text-xs text-gray-400 mt-2">Memuat jadwal pelaksanaan ronda...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 2: RIWAYAT DAFTAR HADIR (PRESENSI) RONDA
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-ronda-presensi" data-tab-panel class="hidden">
+    <div class="card p-0 overflow-hidden mb-6">
+      <div class="p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm">Daftar Rekam Kehadiran Ronda Malam</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Catatan absensi petugas ronda per tanggal dan kelompok</p>
+        </div>
+        <button type="button" id="btn-catat-presensi-ronda-tab2" onclick="openModalCatatPresensiRonda()" class="btn btn-sm btn-primary text-xs flex items-center gap-1 cursor-pointer">
+          <i class="fa fa-plus"></i> Catat Presensi Baru
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th class="w-12 text-center">NO</th>
+              <th>TANGGAL RONDA</th>
+              <th>KELOMPOK RONDA</th>
+              <th class="text-center">HADIR</th>
+              <th class="text-center">IZIN</th>
+              <th class="text-center">ALPA</th>
+              <th>CATATAN PATROLI</th>
+              <th>PETUGAS PENCATAT</th>
+              <th class="text-center w-28">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ronda-presensi">
+            <tr><td colspan="9" class="text-center py-10"><div class="spinner"></div><p class="text-xs text-gray-400 mt-2">Memuat riwayat presensi...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       MODAL 1: FORM TAMBAH / EDIT KELOMPOK RONDA
+  ══════════════════════════════════════════════════════════ -->
+  <div id="modal-kelompok-ronda" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-shield-alt text-teal-600"></i>
+            <span id="modal-kelompok-ronda-title">Tambah Kelompok Ronda</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Kelola susunan nama kelompok, koordinator, dan daftar anggota kelompok</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-kelompok-ronda')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <form id="form-kelompok-ronda" onsubmit="simpanKelompokRonda(event)" class="flex flex-col flex-1 overflow-hidden">
+        <input type="hidden" id="form-ronda-id">
+
+        <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1">
+          <!-- Nama Kelompok -->
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Kelompok Ronda <span class="required text-red-500">*</span></label>
+            <input type="text" id="form-ronda-nama" required placeholder="Contoh: Kelompok 1, Kelompok Harimau, Kelompok Pos 1, dll" class="form-input w-full font-medium">
+          </div>
+
+          <!-- Koordinator & Telp -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Koordinator Kelompok</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="form-ronda-koordinator" placeholder="Nama koordinator" class="form-input flex-1 text-sm">
+                <button type="button" onclick="openModalCariWargaKoordinatorRonda()" class="px-2.5 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg cursor-pointer flex items-center gap-1" title="Pilih dari Data Warga">
+                  <i class="fa fa-user-check"></i> Pilih
+                </button>
+                <button type="button" onclick="hapusKoordinatorRondaForm()" class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-300 rounded-lg cursor-pointer flex items-center gap-1" title="Hapus / Kosongkan Koordinator">
+                  <i class="fa fa-times"></i> Hapus
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">No. Kontak / WhatsApp Koordinator</label>
+              <input type="tel" id="form-ronda-telp" placeholder="08123456789" class="form-input w-full font-mono text-xs">
+            </div>
+          </div>
+
+          <!-- Keterangan Patroli -->
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Area Fokus / Catatan Patroli</label>
+            <input type="text" id="form-ronda-keterangan" placeholder="Contoh: Patroli blok A, B & portal barat" class="form-input w-full text-xs">
+          </div>
+
+          <!-- DAFTAR ANGGOTA KELOMPOK (DIPILIH DARI POP UP CARI WARGA) -->
+          <div class="border-t border-gray-200 pt-4">
+            <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <i class="fa fa-users text-teal-600"></i>
+                  <span>Daftar Anggota Kelompok Ronda</span>
+                  <span id="badge-count-anggota-ronda" class="text-[10px] bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded-full">0 Orang</span>
+                </h4>
+                <p class="text-[11px] text-gray-500">Anggota dapat dipilih dari Kepala Keluarga maupun Anggota Keluarga</p>
+              </div>
+              <button type="button" onclick="openModalCariWargaAnggotaRonda()" class="btn btn-sm btn-secondary text-teal-700 bg-teal-50 border border-teal-300 hover:bg-teal-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i class="fa fa-user-plus text-teal-600"></i> Tambah Anggota dari Warga
+              </button>
+            </div>
+
+            <!-- List Anggota Terpilih -->
+            <div id="container-anggota-ronda-terpilih" class="space-y-2 max-h-56 overflow-y-auto p-1 bg-gray-50 rounded-xl border border-gray-200 min-h-[80px]">
+              <div class="text-center py-6 text-gray-400 text-xs">
+                <i class="fa fa-user-clock text-2xl mb-1 text-gray-300"></i>
+                <p>Belum ada anggota. Klik tombol <strong>Tambah Anggota dari Warga</strong> di atas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2 shrink-0">
+          <button type="button" onclick="closeModal('modal-kelompok-ronda')" class="btn btn-secondary cursor-pointer">Batal</button>
+          <button type="submit" class="btn btn-primary cursor-pointer flex items-center gap-1.5" id="btn-save-kelompok-ronda">
+            <i class="fa fa-save"></i> Simpan Kelompok Ronda
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       MODAL 2: POP-UP PENCARIAN WARGA UNTUK RONDA (KK & ANGGOTA)
+  ══════════════════════════════════════════════════════════ -->
+  <div id="modal-cari-warga-ronda" style="display: none;" class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-users text-teal-600"></i>
+            <span id="modal-cari-warga-ronda-title">Pilih Personel Ronda (KK & Anggota)</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Personel ronda dapat dipilih dari Kepala Keluarga maupun Anggota Keluarga</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-warga-ronda')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <!-- Filter Pencarian & Kategori Tab -->
+      <div class="p-4 border-b border-gray-100 bg-white space-y-3">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+          <input type="text" id="cari-warga-ronda-input" oninput="filterCariWargaRonda()" placeholder="Cari nama warga, NIK, nomor rumah, atau nama KK..." class="form-input pl-9 text-xs w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" id="tab-ronda-warga-semua" onclick="setKategoriWargaRonda('Semua')" class="px-3 py-1 rounded-full font-semibold bg-teal-600 text-white cursor-pointer transition">
+            Semua Warga (<span id="count-ronda-semua-warga">0</span>)
+          </button>
+          <button type="button" id="tab-ronda-warga-kk" onclick="setKategoriWargaRonda('Kepala Keluarga')" class="px-3 py-1 rounded-full font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+            <i class="fa fa-crown text-amber-500 mr-1"></i> Kepala Keluarga (<span id="count-ronda-kk-warga">0</span>)
+          </button>
+          <button type="button" id="tab-ronda-warga-anggota" onclick="setKategoriWargaRonda('Anggota Keluarga')" class="px-3 py-1 rounded-full font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+            <i class="fa fa-user-group text-blue-500 mr-1"></i> Anggota Keluarga (<span id="count-ronda-anggota-warga">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- List Warga -->
+      <div class="overflow-y-auto p-4 flex-1">
+        <div id="cari-warga-ronda-list" class="space-y-2">
+          <div class="text-center py-10 text-gray-400">
+            <div class="spinner mb-2"></div>
+            <p class="text-xs">Memuat data warga...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-warga-ronda')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       MODAL 3: CATAT PRESENSI KEHADIRAN RONDA
+  ══════════════════════════════════════════════════════════ -->
+  <div id="modal-presensi-ronda" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-clipboard-check text-teal-600"></i>
+            <span>Catat Kehadiran Ronda Malam</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Input absensi dan kondisi ronda malam di pos kamling</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-presensi-ronda')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <form id="form-presensi-ronda" onsubmit="simpanPresensiRonda(event)" class="flex flex-col flex-1 overflow-hidden">
+        <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Kelompok Ronda <span class="required text-red-500">*</span></label>
+              <select id="form-presensi-kelompok" onchange="onKelompokPresensiChanged()" required class="form-input w-full font-medium">
+                <option value="">-- Pilih Kelompok Ronda --</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Tanggal Pelaksanaan <span class="required text-red-500">*</span></label>
+              <input type="date" id="form-presensi-tanggal" required class="form-input w-full">
+            </div>
+          </div>
+
+          <!-- Tabel Checklist Kehadiran Personel -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="form-label text-xs font-bold text-gray-700 uppercase">Checklist Kehadiran Anggota Ronda</label>
+              <span class="text-xs text-gray-500" id="presensi-summary-counts">Hadir: 0 | Izin: 0 | Alpa: 0</span>
+            </div>
+            <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+              <table class="w-full text-xs">
+                <thead class="bg-gray-100 text-gray-700 font-bold">
+                  <tr>
+                    <th class="py-2.5 px-3 text-left">Nama Personel</th>
+                    <th class="py-2.5 px-3 text-left">Status Warga</th>
+                    <th class="py-2.5 px-3 text-center">Status Kehadiran</th>
+                    <th class="py-2.5 px-3 text-left">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-presensi-anggota" class="divide-y divide-gray-100">
+                  <tr><td colspan="4" class="text-center py-6 text-gray-400">Pilih kelompok ronda di atas untuk memuat daftar anggota.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Catatan Patroli -->
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Laporan / Catatan Situasi Keamanan</label>
+            <textarea id="form-presensi-catatan" rows="3" placeholder="Contoh: Situasi malam kondusif, patroli keliling 3x, portal ditutup pukul 23.30 WIB..." class="form-input w-full text-xs"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2 shrink-0">
+          <button type="button" onclick="closeModal('modal-presensi-ronda')" class="btn btn-secondary cursor-pointer">Batal</button>
+          <button type="submit" class="btn btn-primary cursor-pointer flex items-center gap-1.5" id="btn-save-presensi-ronda">
+            <i class="fa fa-save"></i> Simpan Catatan Kehadiran
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       MODAL 4: PRATINJAU & CETAK PDF JADWAL RONDA
+  ══════════════════════════════════════════════════════════ -->
+  <div id="modal-pdf-jadwal-ronda" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
+        <div class="flex items-center gap-2">
+          <i class="fa fa-file-pdf text-rose-600 text-lg"></i>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base">Pratinjau Cetak Jadwal Ronda Malam RT</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="btn btn-sm btn-primary text-xs flex items-center gap-1 cursor-pointer">
+            <i class="fa fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button type="button" onclick="closeModal('modal-pdf-jadwal-ronda')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 bg-gray-100 flex justify-center">
+        <!-- LEMBAR KERTAS CETAK A4 -->
+        <div id="lembar-cetak-jadwal-ronda" class="bg-white p-8 rounded-xl shadow-lg border border-gray-300 w-full max-w-[210mm] text-gray-800 text-xs leading-normal">
+          <!-- Kop Surat Resmi RT -->
+          <div class="text-center border-b-2 border-double border-gray-800 pb-3 mb-5">
+            <h4 class="text-sm font-bold tracking-wider uppercase text-gray-700">RUKUN TETANGGA <span id="pdf-ronda-rt">10</span> / RUKUN WARGA <span id="pdf-ronda-rw">06</span></h4>
+            <h2 class="text-lg font-black tracking-wide uppercase text-gray-900 mt-0.5"><span id="pdf-ronda-kelurahan">DESA KALINEGORO</span> <span id="pdf-ronda-kecamatan">KECAMATAN MERTOYUDAN</span></h2>
+            <p class="text-[11px] text-gray-600 mt-0.5"><span id="pdf-ronda-kota">KABUPATEN MAGELANG</span> - <span id="pdf-ronda-provinsi">JAWA TENGAH</span> <span id="pdf-ronda-kodepos">56172</span></p>
+          </div>
+
+          <!-- Judul Dokumen -->
+          <div class="text-center mb-6">
+            <h3 class="text-base font-black uppercase underline tracking-wider text-gray-900">JADWAL RONDA MALAM & SISKAMLING WARGA</h3>
+            <p class="text-[11px] text-gray-500 mt-0.5">Sistem Keamanan Lingkungan RT 10 RW 06 Kalinegoro</p>
+          </div>
+
+          <!-- Tabel Seluruh Jadwal Kelompok -->
+          <div id="pdf-tabel-jadwal-kelompok" class="space-y-4 mb-6">
+            <!-- Render via JS -->
+          </div>
+
+          <!-- Petunjuk & Tata Tertib Pos Ronda -->
+          <div class="p-4 bg-gray-50 rounded-xl border border-gray-300 text-[11px] space-y-1 mb-8">
+            <p class="font-bold text-gray-800 uppercase tracking-wider mb-1"><i class="fa fa-shield-alt mr-1 text-teal-700"></i> Tata Tertib & SOP Petugas Ronda Malam:</p>
+            <ol class="list-decimal list-inside text-gray-700 space-y-0.5">
+              <li>Petugas hadir tepat waktu di Pos Ronda sesuai jam tugas (pukul 22.00 - 04.00 WIB).</li>
+              <li>Patroli keliling lingkungan dilakukan berkala minimal 3 kali (pukul 23.30, 01.30, dan 03.30 WIB).</li>
+              <li>Membunyikan lonceng / kentongan penanda jam aman lingkungan secara teratur.</li>
+              <li>Memeriksa portal, gerbang akses masuk, dan kendaraan yang terparkir di area lingkungan.</li>
+              <li>Warga yang berhalangan hadir wajib memberitahukan koordinator kelompok atau mencari pengganti.</li>
+            </ol>
+          </div>
+
+          <!-- Kolom Tanda Tangan -->
+          <div class="grid grid-cols-2 text-center text-xs pt-4">
+            <div>
+              <p class="text-gray-500">Mengetahui,</p>
+              <p class="font-bold text-gray-800">Ketua RT 10</p>
+              <div class="h-16"></div>
+              <p class="font-bold underline text-gray-900" id="pdf-ronda-nama-ketua">Ketua RT</p>
+            </div>
+            <div>
+              <p class="text-gray-500">Kalinegoro, <span id="pdf-ronda-tgl-cetak">-</span></p>
+              <p class="font-bold text-gray-800">Seksi Keamanan & Ketertiban RT</p>
+              <div class="h-16"></div>
+              <p class="font-bold underline text-gray-900">( ........................................ )</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       MODAL 5: POP-UP CARI KELOMPOK RONDA UNTUK FORM JADWAL
+  ══════════════════════════════════════════════════════════ -->
+  <div id="modal-pilih-kelompok-jadwal" style="display: none;" class="modal-overlay fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-users text-teal-600"></i>
+            <span>Pilih Kelompok Ronda</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Pilih salah satu kelompok ronda untuk ditugaskan pada tanggal terpilih</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-pilih-kelompok-jadwal')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+      <div class="p-4 border-b border-gray-100 bg-white">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+          <input type="text" id="cari-kelompok-jadwal-input" oninput="filterModalKelompokJadwal()" placeholder="Cari nama kelompok atau koordinator..." class="form-input pl-8 py-1.5 text-xs w-full">
+        </div>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-2.5 flex-1" id="list-kelompok-jadwal-modal">
+        <!-- Render via JS -->
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-pilih-kelompok-jadwal')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>

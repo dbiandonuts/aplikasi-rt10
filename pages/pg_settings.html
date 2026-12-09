@@ -1,0 +1,390 @@
+﻿<div id="page-settings" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Pengaturan & Konfigurasi Aplikasi RT</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Ubah nama RT/RW/Kelurahan, kustomisasi logo & warna tema, pengaturan iuran & kas, serta template tanda tangan surat</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="simpanSemuaPengaturan()" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-save-all-settings">
+        <i class="fa fa-save"></i> Simpan Seluruh Pengaturan
+      </button>
+    </div>
+  </div>
+
+  <!-- Sub-tab Bar Pengaturan -->
+  <div class="sub-tab-bar">
+    <button id="tab-btn-set-identitas" onclick="switchTab('tab-btn-set-identitas', 'tab-panel-set-identitas')" class="sub-tab-btn active">
+      <i class="fa fa-map-marker-alt mr-1"></i> Identitas RT & Wilayah
+    </button>
+    <button id="tab-btn-set-branding" onclick="switchTab('tab-btn-set-branding', 'tab-panel-set-branding')" class="sub-tab-btn">
+      <i class="fa fa-palette mr-1"></i> Logo & Warna Tema
+    </button>
+    <button id="tab-btn-set-keuangan" onclick="switchTab('tab-btn-set-keuangan', 'tab-panel-set-keuangan')" class="sub-tab-btn">
+      <i class="fa fa-coins mr-1"></i> Iuran & Keuangan
+    </button>
+    <button id="tab-btn-set-surat" onclick="switchTab('tab-btn-set-surat', 'tab-panel-set-surat')" class="sub-tab-btn">
+      <i class="fa fa-file-signature mr-1"></i> Format Surat & TTD
+    </button>
+    <button id="tab-btn-set-tentang" onclick="switchTab('tab-btn-set-tentang', 'tab-panel-set-tentang')" class="sub-tab-btn">
+      <i class="fa fa-info-circle mr-1"></i> Info Sistem
+    </button>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 1: IDENTITAS RT & WILAYAH
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-set-identitas" data-tab-panel>
+    <div class="card space-y-4">
+      <h3 class="font-bold text-gray-800 text-sm border-b pb-2">Informasi Rukun Tetangga (RT) & Rukun Warga (RW)</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Nomor / Nama RT <span class="required">*</span></label>
+          <input type="text" id="cfg-nama-rt" placeholder="Contoh: RT 10" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Nomor / Nama RW <span class="required">*</span></label>
+          <input type="text" id="cfg-nama-rw" placeholder="Contoh: RW 06" class="form-input">
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Nama Kelurahan / Desa <span class="required">*</span></label>
+          <input type="text" id="cfg-nama-kelurahan" placeholder="Contoh: Desa Kalinegoro" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Nama Kecamatan <span class="required">*</span></label>
+          <input type="text" id="cfg-nama-kecamatan" placeholder="Contoh: Kecamatan Mertoyudan" class="form-input">
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="form-label">Kota / Kabupaten</label>
+          <input type="text" id="cfg-nama-kota" placeholder="Contoh: Kabupaten Magelang" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Provinsi</label>
+          <input type="text" id="cfg-nama-provinsi" placeholder="Contoh: Jawa Tengah" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Kode Pos</label>
+          <input type="text" id="cfg-kode-pos" placeholder="Contoh: 56172" class="form-input">
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Alamat Sekretariat RT</label>
+        <textarea id="cfg-alamat-sekretariat" rows="2" placeholder="Contoh: Balai Pertemuan RT 10 RW 06, Desa Kalinegoro" class="form-input text-sm"></textarea>
+      </div>
+      <div>
+        <label class="form-label">Periode Masa Bakti Kepengurusan</label>
+        <input type="text" id="cfg-periode-rt" placeholder="Contoh: 2024-2026" class="form-input max-w-xs">
+      </div>
+
+      <!-- Tombol Simpan Per Sub-Menu: Identitas RT -->
+      <div class="pt-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span class="text-xs text-gray-500"><i class="fa fa-info-circle mr-1"></i> Simpan khusus pengaturan Identitas RT</span>
+        <button type="button" onclick="simpanPengaturanTab('identitas')" class="btn btn-primary text-xs font-semibold px-4 py-2 flex items-center gap-1.5" id="btn-save-tab-identitas">
+          <i class="fa fa-save"></i> Simpan Identitas RT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 2: LOGO & WARNA TEMA DINAMIS
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-set-branding" data-tab-panel class="hidden">
+    <div class="card space-y-4">
+      <h3 class="font-bold text-gray-800 text-sm border-b pb-2">Kustomisasi Tampilan & Logo</h3>
+
+      <div>
+        <label class="form-label">Nama Aplikasi di Header</label>
+        <input type="text" id="cfg-nama-aplikasi" placeholder="Contoh: Aplikasi RT 01 Sukamaju" class="form-input font-medium">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+        <div>
+          <label class="form-label">URL Gambar Logo RT (Disimpan di Google Drive / URL langsung)</label>
+          <input type="url" id="cfg-logo-url" oninput="previewLogoRealtime()" placeholder="https://..." class="form-input text-xs font-mono">
+          <p class="text-[11px] text-gray-400 mt-1">Masukkan link gambar logo transparan (PNG). Jika kosong, menggunakan icon default.</p>
+        </div>
+        <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+          <div id="preview-logo-box" class="w-16 h-16 rounded-xl bg-teal-100 flex items-center justify-center overflow-hidden border">
+            <i class="fa fa-home text-2xl text-teal-700"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-gray-700">Pratinjau Logo</p>
+            <p class="text-[11px] text-gray-400">Tampil di sidebar dan kop surat</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pemilihan Warna Tema Dinamis -->
+      <div class="pt-4 border-t border-gray-100">
+        <label class="form-label mb-2">Pilihan Warna Tema Aplikasi (Tema Dinamis):</label>
+        <div class="flex items-center gap-4 mb-4">
+          <input type="color" id="cfg-warna-tema" onchange="onColorPicked(this.value)" class="w-12 h-12 rounded-xl cursor-pointer border-0 p-0">
+          <div>
+            <p class="text-xs font-bold text-gray-800" id="lbl-warna-hex">#0d9488</p>
+            <p class="text-[11px] text-gray-400">Pilih warna langsung atau gunakan palet siap pakai di bawah</p>
+          </div>
+        </div>
+
+        <!-- Pilihan Gaya Tata Letak / Tema Dashboard -->
+        <div class="mt-4 pt-4 border-t border-gray-100">
+          <label class="form-label mb-2">Pilihan Gaya Tata Letak Tema:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 transition">
+              <input type="radio" name="radio-tema-style" value="monitoring" id="theme-style-monitoring" onchange="onThemeStyleChanged('monitoring')" class="mt-1" checked>
+              <div>
+                <p class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa fa-chart-line text-blue-600"></i> Tema Modern RT (Rekomendasi)
+                </p>
+                <p class="text-[11px] text-gray-500 mt-0.5">Sidebar Dark Navy (#0f172a), Header putih bersih, tombol aksi biru, kartu metrik tegas, & live date header.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 transition">
+              <input type="radio" name="radio-tema-style" value="default" id="theme-style-default" onchange="onThemeStyleChanged('default')" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa fa-fill-drip text-teal-600"></i> Tema Klasik RT (Sesuai Warna Terpilih)
+                </p>
+                <p class="text-[11px] text-gray-500 mt-0.5">Sidebar dan header mengikuti 100% warna primer yang dipilih dari palet warna di bawah.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setTemaColor('#0d9488', '#0f766e', '#ccfbf1')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700">
+            Teal (Default RT)
+          </button>
+          <button type="button" onclick="setTemaColor('#0284c7', '#0369a1', '#e0f2fe')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700">
+            Biru Bahari
+          </button>
+          <button type="button" onclick="setTemaColor('#16a34a', '#15803d', '#dcfce7')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-green-600 hover:bg-green-700">
+            Hijau Daun
+          </button>
+          <button type="button" onclick="setTemaColor('#7c3aed', '#6d28d9', '#ede9fe')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700">
+            Ungu Elegan
+          </button>
+          <button type="button" onclick="setTemaColor('#ea580c', '#c2410c', '#ffedd5')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700">
+            Oranye Semangat
+          </button>
+          <button type="button" onclick="setTemaColor('#334155', '#1e293b', '#f1f5f9')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-700 hover:bg-slate-800">
+            Slate Modern
+          </button>
+        </div>
+      </div>
+
+      <!-- Tombol Simpan Per Sub-Menu: Logo & Tema -->
+      <div class="pt-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span class="text-xs text-gray-500"><i class="fa fa-info-circle mr-1"></i> Simpan khusus Logo, Tampilan & Warna Tema</span>
+        <button type="button" onclick="simpanPengaturanTab('branding')" class="btn btn-primary text-xs font-semibold px-4 py-2 flex items-center gap-1.5" id="btn-save-tab-branding">
+          <i class="fa fa-save"></i> Simpan Logo & Tema
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 3: IURAN & KEUANGAN
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-set-keuangan" data-tab-panel class="hidden">
+    <div class="card space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-gray-800 text-sm">Pengaturan Besar Tarif Iuran Bulanan (4 Pos Kas)</h3>
+        <span class="text-xs text-gray-400">Selaras dengan Menu Iuran</span>
+      </div>
+
+      <!-- Notice Keselarasan dengan Menu Iuran -->
+      <div class="p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-xs text-indigo-800 flex items-start gap-2">
+        <i class="fa fa-sliders text-sm mt-0.5 text-indigo-600"></i>
+        <div>
+          <span class="font-bold">Tarif Baku RT:</span> Nilai pos kas di bawah ini menjadi acuan dasar tarif bulanan pada menu <strong>Iuran RT</strong>. Total nominal iuran dihitung otomatis dari penjumlahan ke-4 pos kas berikut:
+        </div>
+      </div>
+
+      <!-- 4 Pos Kas Sesuai Menu Iuran -->
+      <div>
+        <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5">Tarif Standar 4 Pos Kas (Untuk Seluruh Warga)</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Kas RT (Utama) <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs text-gray-400 font-semibold">Rp</span>
+              <input type="number" id="cfg-iuran-pos-rt" required min="0" oninput="hitungTotalTarifSettings()"
+                     class="w-full text-sm font-semibold pl-9 pr-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-400">
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">Alokasi operasional & kegiatan rutin RT</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Kas Sosial <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs text-gray-400 font-semibold">Rp</span>
+              <input type="number" id="cfg-iuran-pos-sosial" required min="0" oninput="hitungTotalTarifSettings()"
+                     class="w-full text-sm font-semibold pl-9 pr-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-400">
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">Santunan duka, jenguk warga sakit & sosial</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Kas 17-an (Agustusan) <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs text-gray-400 font-semibold">Rp</span>
+              <input type="number" id="cfg-iuran-pos-17an" required min="0" oninput="hitungTotalTarifSettings()"
+                     class="w-full text-sm font-semibold pl-9 pr-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-400">
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">Tabungan agenda HUT RI & acara tahunan</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Kas Lain-lain <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs text-gray-400 font-semibold">Rp</span>
+              <input type="number" id="cfg-iuran-pos-lain" required min="0" oninput="hitungTotalTarifSettings()"
+                     class="w-full text-sm font-semibold pl-9 pr-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-400">
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">Alokasi pos cadangan / dana tak terduga</p>
+          </div>
+        </div>
+
+        <!-- Total Ringkasan Tarif Standar Otomatis -->
+        <div class="mt-4 p-3.5 bg-teal-50 rounded-xl border border-teal-200 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold text-teal-900 block text-sm">Total Nominal Iuran per KK:</span>
+            <span class="text-teal-700 text-[11px]">Akumulasi otomatis dari 4 pos kas di atas</span>
+          </div>
+          <div class="text-right">
+            <span id="cfg-lbl-total-iuran" class="text-lg font-black text-teal-800">Rp 50.000</span>
+            <input type="hidden" id="cfg-nominal-iuran" value="50000">
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t pt-4">
+        <label class="form-label font-bold text-gray-700">Ketentuan Tabungan Warga (Buku Rekening)</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div>
+            <label class="form-label text-xs">Minimal Setoran Tabungan Warga (Rp)</label>
+            <input type="number" id="cfg-nominal-tabungan-min" value="0" min="0" class="form-input font-bold text-sm bg-gray-50" readonly>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-xs text-emerald-800">
+            <p class="font-bold"><i class="fa fa-check-circle mr-1"></i>Fleksibel Tanpa Batas Minimum:</p>
+            <p class="text-[11px] mt-0.5">Sesuai aturan sistem tabungan RT, warga bebas menabung mulai dari Rp 0 tanpa potongan administrasi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Simpan Per Sub-Menu: Iuran & Keuangan -->
+      <div class="pt-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span class="text-xs text-gray-500"><i class="fa fa-info-circle mr-1"></i> Simpan khusus Pengaturan Tarif Iuran & Keuangan</span>
+        <button type="button" onclick="simpanPengaturanTab('keuangan')" class="btn btn-primary text-xs font-semibold px-4 py-2 flex items-center gap-1.5" id="btn-save-tab-keuangan">
+          <i class="fa fa-save"></i> Simpan Iuran & Keuangan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 4: FORMAT SURAT & TANDA TANGAN
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-set-surat" data-tab-panel class="hidden">
+    <div class="card space-y-4">
+      <h3 class="font-bold text-gray-800 text-sm border-b pb-2">Konfigurasi Surat Keterangan & Pejabat Penandatangan</h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Nama Ketua RT (Penandatangan 1) <span class="required">*</span></label>
+          <input type="text" id="cfg-nama-ketua-rt" placeholder="Contoh: Ketua RT" class="form-input font-medium">
+        </div>
+        <div>
+          <label class="form-label">Jabatan di Bawah Tanda Tangan 1</label>
+          <input type="text" id="cfg-jabatan-ttd" placeholder="Contoh: Ketua RT" class="form-input">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Nama Sekretaris RT (Penandatangan 2) <span class="required">*</span></label>
+          <input type="text" id="cfg-nama-sekretaris-rt" placeholder="Contoh: Sekretaris RT" class="form-input font-medium">
+        </div>
+        <div>
+          <label class="form-label">Jabatan di Bawah Tanda Tangan 2</label>
+          <input type="text" id="cfg-jabatan-sekretaris-rt" placeholder="Contoh: Sekretaris RT" class="form-input">
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label">Format Penomoran Surat Otomatis</label>
+        <input type="text" id="cfg-format-nomor-surat" placeholder="{NO}/RT{RT}/RW{RW}/{BLN}/{THN}" class="form-input font-mono text-xs">
+        <p class="text-[11px] text-gray-400 mt-1">Variabel otomatis: <code>{NO}</code> = nomor urut (001), <code>{RT}</code> = nomor RT, <code>{RW}</code> = nomor RW, <code>{BLN}</code> = bulan romawi (XI), <code>{THN}</code> = tahun (2026).</p>
+      </div>
+
+      <div>
+        <label class="form-label">URL Gambar Stempel RT (Opsional - Link Google Drive)</label>
+        <input type="url" id="cfg-stempel-url" placeholder="https://..." class="form-input text-xs font-mono">
+      </div>
+
+      <!-- Tombol Simpan Per Sub-Menu: Format Surat & TTD -->
+      <div class="pt-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span class="text-xs text-gray-500"><i class="fa fa-info-circle mr-1"></i> Simpan khusus Format Surat & Pejabat Penandatangan</span>
+        <button type="button" onclick="simpanPengaturanTab('surat')" class="btn btn-primary text-xs font-semibold px-4 py-2 flex items-center gap-1.5" id="btn-save-tab-surat">
+          <i class="fa fa-save"></i> Simpan Format Surat & TTD
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PANEL 5: INFO SISTEM
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-panel-set-tentang" data-tab-panel class="hidden">
+    <div class="card space-y-4 text-xs">
+      <h3 class="font-bold text-gray-800 text-sm border-b pb-2">Informasi Platform &amp; Status Deployment</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="text-gray-400 block">Aplikasi &amp; Versi</span>
+          <span class="text-sm font-bold text-[#0F4C81]">E-smaRT10 v4.0</span>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="text-gray-400 block">Platform Hosting</span>
+          <span class="text-sm font-bold text-[#0F4C81]">Cloudflare Workers / Pages + PWA</span>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="text-gray-400 block">Database &amp; Auth</span>
+          <span class="text-sm font-bold text-emerald-700">Supabase PostgreSQL + RPC</span>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="text-gray-400 block">Responsivitas</span>
+          <span class="text-sm font-bold text-sky-700">PC, Android &amp; iOS (Auto-Card)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 bg-sky-50/70 rounded-xl border border-sky-200">
+          <span class="text-sky-700 font-semibold block mb-0.5">Wilayah Operasional</span>
+          <span class="font-bold text-[#0F4C81] text-xs sm:text-sm">Manajemen Digital Warga RT 10 RW 06 — Perumnas Kalinegoro, Kec. Mertoyudan, Kab. Magelang</span>
+        </div>
+        <div class="p-3.5 bg-amber-50/70 rounded-xl border border-amber-200">
+          <span class="text-amber-700 font-semibold block mb-0.5">Pengembang</span>
+          <span class="font-bold text-[#0F4C81] text-xs sm:text-sm">Created by D'bian Donuts n Thaitea @ 2026</span>
+        </div>
+      </div>
+
+      <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
+        <h4 class="font-bold text-gray-800 mb-1">Panduan Penggunaan Singkat:</h4>
+        <ul class="list-disc list-inside text-gray-600 space-y-1">
+          <li>Pengaturan di halaman ini hanya dapat diubah oleh pengguna dengan hak akses <strong>Super Admin</strong>.</li>
+          <li>Matriks izin per kategori pengguna (View, Add, Edit, Delete) dapat disesuaikan secara dinamis melalui menu <strong>Hak Akses User &rarr; Matriks Hak Akses</strong>.</li>
+          <li>Setiap perubahan nama RT/RW, logo, atau data tersimpan langsung di Supabase; gunakan tombol <strong>Roda Gerigi (&oplus;/⚙) &rarr; Sync Data / Clear Cache</strong> bila ingin menyegarkan tampilan terbaru di perangkat Anda.</li>
+          <li>Di layar HP, seluruh tabel data dan laporan otomatis menyesuaikan menjadi tampilan kartu tanpa perlu digeser kiri/kanan.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,991 @@
+﻿<!-- ============================================================
+     pg_inventaris.html — Halaman Inventaris, Pembelian, Peminjaman RT
+     ============================================================ -->
+<div id="page-inventaris" class="page-content">
+
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h1 class="text-xl lg:text-2xl font-bold text-gray-800">Aset & Inventaris RT</h1>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Kelola barang milik RT, transaksi pembelian baru/tambah stok, dan peminjaman warga</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="openModalTambahBarang()" class="btn btn-primary flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-tambah-barang-manual">
+        <i class="fas fa-plus"></i> Tambah Barang Manual
+      </button>
+      <button onclick="openModalKelolaKategoriInv()" class="btn btn-secondary text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-kelola-kategori-inv">
+        <i class="fa fa-sliders text-indigo-600"></i> Kelola Kategori
+      </button>
+      <button onclick="eksporInventarisPDF()" class="btn btn-export-pdf shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-ekspor-pdf-inv">
+        <i class="fas fa-file-pdf"></i> Ekspor PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" id="inv-summary-cards">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Jenis Barang</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="inv-total-barang">0</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Kategori & model barang</p>
+      </div>
+      <i class="fas fa-boxes text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-indigo-100 uppercase tracking-wider">Total Unit Fisik Aset</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="inv-total-unit">0</h3>
+        <p class="text-[10px] text-indigo-200 mt-0.5">Jumlah fisik inventaris</p>
+      </div>
+      <i class="fas fa-layer-group text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Sedang Dipinjam</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="inv-total-dipinjam">0</h3>
+        <p class="text-[10px] text-amber-200 mt-0.5">Digunakan oleh warga</p>
+      </div>
+      <i class="fas fa-hand-holding text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Stok Siap Tersedia</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="inv-total-tersedia">0</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Kondisi baik di gudang</p>
+      </div>
+      <i class="fas fa-check-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Sub-tab Navigation -->
+  <div class="sub-tab-bar mb-4">
+    <button onclick="switchInvTab('barang')" id="inv-tab-barang" class="sub-tab-btn active">
+      <i class="fas fa-boxes mr-1.5"></i> Daftar Barang Inventaris
+    </button>
+    <button onclick="switchInvTab('pembelian')" id="inv-tab-pembelian" class="sub-tab-btn">
+      <i class="fas fa-shopping-cart mr-1.5"></i> Pembelian Inventaris
+    </button>
+    <button onclick="switchInvTab('peminjaman')" id="inv-tab-peminjaman" class="sub-tab-btn">
+      <i class="fas fa-hand-holding mr-1.5"></i> Peminjaman Inventaris
+    </button>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-5 overflow-hidden">
+
+    <!-- ═════════════════════════════════════════════
+         1. TAB DAFTAR BARANG
+         ═════════════════════════════════════════════ -->
+    <div id="inv-panel-barang" class="p-4 sm:p-5">
+      <!-- Filter & Search -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Cari Nama Barang / Kode</label>
+          <div class="relative">
+            <i class="fas fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+            <input type="text" id="inv-search-nama" onkeyup="applyFilterBarang()" placeholder="Ketik nama / kode barang..."
+                   class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Filter Kategori</label>
+          <select id="inv-filter-kategori" onchange="applyFilterBarang()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">Semua Kategori</option>
+            <option>Peralatan</option>
+            <option>Furnitur</option>
+            <option>Elektronik</option>
+            <option>Alat Kebersihan</option>
+            <option>Alat Keamanan</option>
+            <option>Tenda & Panggung</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Filter Kondisi</label>
+          <select id="inv-filter-kondisi" onchange="applyFilterBarang()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">Semua Kondisi</option>
+            <option value="Baik">Baik</option>
+            <option value="Rusak">Rusak</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel Daftar Barang (Kolom Total Unit ditampilkan, Ketersediaan & Kondisi diakses via tombol Status) -->
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="min-w-full text-xs">
+          <thead class="bg-gray-50 text-gray-700 uppercase font-bold text-[11px] border-b border-gray-200">
+            <tr>
+              <th class="px-3 py-3 text-left">Nama & Kode Barang</th>
+              <th class="px-3 py-3 text-center font-bold">Jumlah</th>
+              <th class="px-3 py-3 text-left">Satuan</th>
+              <th class="px-3 py-3 text-left">Lokasi</th>
+              <th class="px-3 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-inventaris" class="divide-y divide-gray-100 bg-white">
+            <tr><td colspan="5" class="text-center py-8 text-gray-400"><div class="spinner inline-block mr-2"></div> Memuat data inventaris...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════
+         2. TAB PEMBELIAN INVENTARIS
+         ═════════════════════════════════════════════ -->
+    <div id="inv-panel-pembelian" class="p-4 sm:p-5 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-semibold text-gray-800">Riwayat Pembelian Inventaris</h2>
+          <p class="text-xs text-gray-500">Beli barang baru atau tambah kuantitas barang yang ada & posting ke kas RT</p>
+        </div>
+        <button onclick="openModalTambahPembelian()" class="btn btn-primary flex items-center gap-1.5 text-xs font-semibold cursor-pointer" id="btn-catat-pembelian">
+          <i class="fas fa-cart-plus"></i> Catat Pembelian
+        </button>
+      </div>
+
+      <!-- Filter Pembelian -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Cari Barang / Keterangan</label>
+          <input type="text" id="pbl-filter-search" oninput="applyFilterPembelian()" placeholder="Ketik kata kunci..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500">
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Filter Sumber Dana</label>
+          <select id="pbl-filter-sumber" onchange="applyFilterPembelian()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500">
+            <option value="">Semua Sumber Dana</option>
+            <option value="Kas RT">Kas RT (Utama)</option>
+            <option value="Kas Inventaris">Kas Inventaris</option>
+            <option value="Cash / Swadaya">Cash / Swadaya (Non-Kas)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Status Posting</label>
+          <select id="pbl-filter-posting" onchange="applyFilterPembelian()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500">
+            <option value="">Semua Status</option>
+            <option value="Diposting">Diposting</option>
+            <option value="Belum Diposting">Belum Diposting</option>
+            <option value="Non-Kas">Non-Kas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel Pembelian -->
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="min-w-full text-xs">
+          <thead class="bg-gray-50 text-gray-700 uppercase font-bold text-[11px] border-b border-gray-200">
+            <tr>
+              <th class="px-3 py-3 text-left">Tanggal</th>
+              <th class="px-3 py-3 text-left">Nama Barang</th>
+              <th class="px-3 py-3 text-center">Jumlah</th>
+              <th class="px-3 py-3 text-right">Total Biaya</th>
+              <th class="px-3 py-3 text-left">Sumber Dana</th>
+              <th class="px-3 py-3 text-center">Status Posting</th>
+              <th class="px-3 py-3 text-left">Keterangan</th>
+              <th class="px-3 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-pembelian" class="divide-y divide-gray-100 bg-white">
+            <tr><td colspan="8" class="text-center py-8 text-gray-400"><div class="spinner inline-block mr-2"></div> Memuat data pembelian...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════
+         3. TAB PEMINJAMAN INVENTARIS
+         ═════════════════════════════════════════════ -->
+    <div id="inv-panel-peminjaman" class="p-4 sm:p-5 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-semibold text-gray-800">Daftar Peminjaman Inventaris</h2>
+          <p class="text-xs text-gray-500">Peminjaman barang oleh Warga RT maupun pihak Luar RT dengan validasi stok tersedia</p>
+        </div>
+        <button onclick="openModalTambahPeminjaman()" class="btn btn-primary flex items-center gap-1.5 text-xs font-semibold cursor-pointer" id="btn-tambah-pinjam">
+          <i class="fas fa-hand-holding"></i> Tambah Peminjaman
+        </button>
+      </div>
+
+      <!-- Filter Peminjaman (Status, Bulan Pinjam, Tahun Pinjam, dan Pencarian) -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Status Peminjaman</label>
+          <select id="pjm-filter-status" onchange="applyFilterPeminjaman()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500">
+            <option value="Semua">Semua Status</option>
+            <option value="Dipinjam">Dipinjam (Aktif)</option>
+            <option value="Kembali">Sudah Dikembalikan</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Bulan Pinjam</label>
+          <select id="pjm-filter-bulan" onchange="applyFilterPeminjaman()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500">
+            <option value="Semua">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Tahun Pinjam</label>
+          <select id="pjm-filter-tahun" onchange="applyFilterPeminjaman()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500">
+            <option value="Semua">Semua Tahun</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block font-medium">Cari Peminjam / Barang</label>
+          <div class="relative">
+            <i class="fas fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+            <input type="text" id="pjm-filter-search" oninput="applyFilterPeminjaman()" placeholder="Ketik kata kunci..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Peminjaman -->
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="min-w-full text-xs">
+          <thead class="bg-gray-50 text-gray-700 uppercase font-bold text-[11px] border-b border-gray-200">
+            <tr>
+              <th class="px-3 py-3 text-left">Nama Barang</th>
+              <th class="px-3 py-3 text-left">Peminjam</th>
+              <th class="px-3 py-3 text-left">Tipe & Alamat</th>
+              <th class="px-3 py-3 text-center">Jml</th>
+              <th class="px-3 py-3 text-left">Tgl Pinjam</th>
+              <th class="px-3 py-3 text-left">Rencana Kembali</th>
+              <th class="px-3 py-3 text-left">Tgl Kembali</th>
+              <th class="px-3 py-3 text-right">Bayar Kas</th>
+              <th class="px-3 py-3 text-center">Status</th>
+              <th class="px-3 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="table-peminjaman" class="divide-y divide-gray-100 bg-white">
+            <tr><td colspan="10" class="text-center py-8 text-gray-400"><div class="spinner inline-block mr-2"></div> Memuat data peminjaman...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /card sub-tab -->
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 1: TAMBAH / EDIT BARANG MANUAL
+       (Kondisi: Baik / Rusak saja, Total = Baik + Rusak)
+       ═════════════════════════════════════════════ -->
+  <div id="modal-barang" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-sm sm:text-base" id="modal-barang-title">Tambah Barang Manual</h3>
+        <button type="button" onclick="closeModal('modal-barang')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+        <input type="hidden" id="barang-id">
+        <div>
+          <label class="form-label font-semibold text-gray-700 mb-1 block">Nama Barang <span class="text-red-500">*</span></label>
+          <input type="text" id="barang-nama" placeholder="Contoh: Tenda RT Ukuran 4x6" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="form-label font-semibold text-gray-700 block">Kategori <span class="text-red-500">*</span></label>
+              <button type="button" id="btn-kelola-kategori-inv-modal" onclick="openModalKelolaKategoriInv()" class="text-xs text-teal-700 hover:text-teal-900 font-semibold flex items-center gap-1 cursor-pointer bg-teal-50 px-2 py-0.5 rounded border border-teal-200" title="Kelola Jenis Kategori">
+                <i class="fa fa-cog text-teal-600"></i> Kelola Kategori
+              </button>
+            </div>
+            <select id="barang-kategori" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+              <option value="Peralatan">Peralatan</option>
+              <option value="Furnitur">Furnitur</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Alat Kebersihan">Alat Kebersihan</option>
+              <option value="Alat Keamanan">Alat Keamanan</option>
+              <option value="Tenda & Panggung">Tenda & Panggung</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label font-semibold text-gray-700 mb-1 block">Satuan Unit <span class="text-red-500">*</span></label>
+            <input type="text" id="barang-satuan" placeholder="unit / buah / set" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <!-- Input Kondisi Baik & Rusak (Total Otomatis Baik + Rusak) -->
+        <div class="p-3.5 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
+          <p class="font-bold text-gray-800 text-xs flex items-center gap-1.5">
+            <i class="fas fa-cubes text-teal-600"></i> Rincian Kuantitas Menurut Kondisi
+          </p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="form-label font-semibold text-emerald-800 mb-1 block">Jumlah Kondisi Baik</label>
+              <input type="number" id="barang-jumlah-baik" min="0" value="0" placeholder="0" oninput="hitungTotalUnitManual()" class="form-input w-full border border-emerald-300 rounded-lg px-3 py-2 font-bold text-emerald-700 bg-white">
+            </div>
+            <div>
+              <label class="form-label font-semibold text-red-800 mb-1 block">Jumlah Kondisi Rusak</label>
+              <input type="number" id="barang-jumlah-rusak" min="0" value="0" placeholder="0" oninput="hitungTotalUnitManual()" class="form-input w-full border border-red-300 rounded-lg px-3 py-2 font-bold text-red-700 bg-white">
+            </div>
+          </div>
+          <div class="pt-2 border-t border-gray-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-gray-700">Total Unit Barang (Baik + Rusak):</span>
+            <span class="text-sm font-bold text-teal-700" id="barang-total-unit-display">0 unit</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label font-semibold text-gray-700 mb-1 block">Lokasi Penyimpanan <span class="text-red-500">*</span></label>
+          <select id="barang-lokasi-select" onchange="onLokasiBarangChanged('barang')" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="">-- Pilih Lokasi Penyimpanan Inventaris --</option>
+            <option value="Gudang RT">Gudang RT</option>
+            <option value="Rumah Warga">Rumah Warga</option>
+          </select>
+        </div>
+
+        <div id="section-lokasi-warga-barang" class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2 hidden">
+          <label class="form-label font-semibold text-amber-900 block">Keterangan Nama Warga (Kepala Keluarga) <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="barang-lokasi-warga-nama" readonly placeholder="Klik Cari Kepala Keluarga..." class="form-input flex-1 bg-white border border-amber-300 rounded-lg px-3 py-2 font-medium text-gray-800">
+            <input type="hidden" id="barang-lokasi-warga-id-kk">
+            <button type="button" onclick="openModalCariKKPenyimpanan('barang')" class="px-3.5 py-2 text-xs font-semibold text-amber-800 bg-amber-200 hover:bg-amber-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i class="fas fa-search"></i> Cari KK
+            </button>
+          </div>
+          <p id="barang-lokasi-warga-info" class="text-[11px] text-amber-800 hidden"></p>
+        </div>
+
+        <div>
+          <label class="form-label font-semibold text-gray-700 mb-1 block">Tanggal Perolehan</label>
+          <input type="date" id="barang-tgl-beli" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+
+        <div>
+          <label class="form-label font-semibold text-gray-700 mb-1 block">Total Harga Pembelian / Nilai Perolehan (Rp)</label>
+          <input type="number" id="barang-harga" min="0" placeholder="0" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="form-label font-semibold text-gray-700 mb-1 block">Keterangan / Spesifikasi</label>
+          <textarea id="barang-keterangan" rows="2" placeholder="Catatan tambahan barang..." class="form-input w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-barang')" class="btn btn-secondary cursor-pointer text-xs">Batal</button>
+        <button type="button" onclick="saveBarang()" class="btn btn-primary cursor-pointer text-xs flex items-center gap-1.5" id="btn-save-barang">
+          <i class="fas fa-save"></i> Simpan Barang
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL DETAIL: STATUS KETERSEDIAAN & KONDISI
+       ═════════════════════════════════════════════ -->
+  <div id="modal-detail-kondisi-barang" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-1.5">
+            <i class="fas fa-clipboard-check text-teal-600"></i>
+            <span id="detail-barang-nama">Detail Status Barang</span>
+          </h3>
+          <p class="text-[11px] text-gray-500 font-mono" id="detail-barang-kode">-</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-detail-kondisi-barang')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+
+        <!-- Grid Status Kondisi & Ketersediaan -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/50">
+            <p class="text-[11px] text-gray-500 mb-1">Total Unit Dimiliki</p>
+            <p class="text-xl font-bold text-blue-700" id="detail-total-unit">0</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50">
+            <p class="text-[11px] text-gray-500 mb-1">Kategori & Lokasi</p>
+            <p class="text-xs font-semibold text-gray-800" id="detail-kategori-lokasi">-</p>
+          </div>
+        </div>
+
+        <!-- Card Rincian Kondisi -->
+        <div class="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-2">
+          <h4 class="font-bold text-gray-800 flex items-center gap-1.5 text-xs">
+            <i class="fas fa-heartbeat text-teal-600"></i> Rincian Kondisi Fisik Barang
+          </h4>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-center">
+              <span class="text-[11px] text-emerald-800 block mb-0.5 font-medium">Kondisi Baik</span>
+              <span class="text-lg font-bold text-emerald-700" id="detail-jml-baik">0 unit</span>
+            </div>
+            <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-center">
+              <span class="text-[11px] text-red-800 block mb-0.5 font-medium">Kondisi Rusak</span>
+              <span class="text-lg font-bold text-red-700" id="detail-jml-rusak">0 unit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Rincian Ketersediaan -->
+        <div class="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-2">
+          <h4 class="font-bold text-gray-800 flex items-center gap-1.5 text-xs">
+            <i class="fas fa-hand-holding text-teal-600"></i> Rincian Ketersediaan Pinjaman
+          </h4>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="p-3 rounded-lg bg-orange-50 border border-orange-200 text-center">
+              <span class="text-[11px] text-orange-800 block mb-0.5 font-medium">Sedang Dipinjam</span>
+              <span class="text-lg font-bold text-orange-700" id="detail-jml-dipinjam">0 unit</span>
+            </div>
+            <div class="p-3 rounded-lg bg-teal-50 border border-teal-200 text-center">
+              <span class="text-[11px] text-teal-800 block mb-0.5 font-medium">Siap Tersedia</span>
+              <span class="text-lg font-bold text-teal-700" id="detail-jml-tersedia">0 unit</span>
+            </div>
+          </div>
+          <p class="text-[10px] text-gray-500 italic mt-1 text-center">
+            *Stok tersedia dihitung dari barang berstatus kondisi baik dikurangi unit yang sedang dipinjam aktif.
+          </p>
+        </div>
+
+        <!-- Daftar Peminjam Aktif Barang Ini -->
+        <div class="pt-1">
+          <h4 class="font-bold text-gray-800 mb-2 flex items-center gap-1.5 text-xs">
+            <i class="fas fa-users text-teal-600"></i> Daftar Peminjam Aktif Saat Ini
+          </h4>
+          <div id="detail-peminjam-container" class="space-y-1.5">
+            <!-- Render list peminjam aktif -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-detail-kondisi-barang')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 2: CATAT PEMBELIAN INVENTARIS
+       ═════════════════════════════════════════════ -->
+  <div id="modal-pembelian" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base">Catat Pembelian Barang Inventaris</h3>
+          <p class="text-[11px] text-gray-500">Membeli barang baru atau menambah stok barang yang sudah ada</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-pembelian')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+
+        <!-- Opsi Beli Barang Baru vs Tambah Barang Ada -->
+        <div class="bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <label class="font-semibold text-gray-700 mb-2 block">Jenis Transaksi Pembelian:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition bg-white" id="label-mode-pbl-ada">
+              <input type="radio" name="pbl_mode_barang" value="Ada" checked onchange="togglePblModeBarang()">
+              <span class="font-medium text-gray-800">Tambah Barang yang Sudah Ada</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition bg-white" id="label-mode-pbl-baru">
+              <input type="radio" name="pbl_mode_barang" value="Baru" onchange="togglePblModeBarang()">
+              <span class="font-medium text-gray-800">Beli Barang Baru</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Section: Tambah Barang yang Sudah Ada -->
+        <div id="pbl-section-ada" class="space-y-3">
+          <label class="font-semibold text-gray-700 block">Pilih Barang dari Inventaris <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="pbl-nama-display" readonly placeholder="Klik Cari Barang Inventaris..." class="form-input flex-1 border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 font-medium text-gray-800">
+            <input type="hidden" id="pbl-id-barang">
+            <button type="button" onclick="openModalCariBarangPbl()" class="px-3.5 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0">
+              <i class="fas fa-search text-teal-600"></i> Cari Barang
+            </button>
+          </div>
+          <p id="pbl-info-stok-lama" class="text-xs text-teal-700 font-medium hidden"></p>
+        </div>
+
+        <!-- Section: Beli Barang Baru -->
+        <div id="pbl-section-baru" class="space-y-3 hidden">
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Nama Barang Baru <span class="text-red-500">*</span></label>
+            <input type="text" id="pbl-nama-baru" placeholder="Contoh: Sound System Portable RT" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-semibold text-gray-700 block">Kategori</label>
+                <button type="button" id="btn-kelola-kategori-inv-pbl" onclick="openModalKelolaKategoriInv()" class="text-xs text-teal-700 hover:text-teal-900 font-semibold flex items-center gap-1 cursor-pointer bg-teal-50 px-2 py-0.5 rounded border border-teal-200" title="Kelola Jenis Kategori">
+                  <i class="fa fa-cog text-teal-600"></i> Kelola
+                </button>
+              </div>
+              <select id="pbl-kategori-baru" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+                <option value="Peralatan">Peralatan</option>
+                <option value="Furnitur">Furnitur</option>
+                <option value="Elektronik">Elektronik</option>
+                <option value="Alat Kebersihan">Alat Kebersihan</option>
+                <option value="Alat Keamanan">Alat Keamanan</option>
+                <option value="Tenda & Panggung">Tenda & Panggung</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-gray-700 mb-1 block">Satuan Unit</label>
+              <input type="text" id="pbl-satuan-baru" placeholder="unit / buah / set" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Lokasi Penyimpanan <span class="text-red-500">*</span></label>
+            <select id="pbl-lokasi-select" onchange="onLokasiBarangChanged('pbl')" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+              <option value="">-- Pilih Lokasi Penyimpanan Inventaris --</option>
+              <option value="Gudang RT">Gudang RT</option>
+              <option value="Rumah Warga">Rumah Warga</option>
+            </select>
+          </div>
+          <div id="section-lokasi-warga-pbl" class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2 hidden">
+            <label class="form-label font-semibold text-amber-900 block">Keterangan Nama Warga (Kepala Keluarga) <span class="text-red-500">*</span></label>
+            <div class="flex gap-2">
+              <input type="text" id="pbl-lokasi-warga-nama" readonly placeholder="Klik Cari Kepala Keluarga..." class="form-input flex-1 bg-white border border-amber-300 rounded-lg px-3 py-2 font-medium text-gray-800">
+              <input type="hidden" id="pbl-lokasi-warga-id-kk">
+              <button type="button" onclick="openModalCariKKPenyimpanan('pbl')" class="px-3.5 py-2 text-xs font-semibold text-amber-800 bg-amber-200 hover:bg-amber-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                <i class="fas fa-search"></i> Cari KK
+              </button>
+            </div>
+            <p id="pbl-lokasi-warga-info" class="text-[11px] text-amber-800 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Kuantitas & Total Biaya Pembelian Langsung (Tanpa Harga Satuan) -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Jumlah Unit Dibeli <span class="text-red-500">*</span></label>
+            <input type="number" id="pbl-jumlah" min="1" value="1" placeholder="1" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 font-bold text-gray-800">
+          </div>
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Total Harga Pembelian (Rp) <span class="text-red-500">*</span></label>
+            <input type="number" id="pbl-total-biaya" min="0" placeholder="Contoh: 500000" oninput="onTotalBiayaPblChanged()" class="form-input w-full border border-teal-400 bg-teal-50/30 rounded-lg px-3 py-2 font-bold text-teal-800">
+          </div>
+        </div>
+
+        <!-- Pilihan Sumber Dana & Informasi Saldo Kas Real-time -->
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Sumber Dana Pembelian <span class="text-red-500">*</span></label>
+          <select id="pbl-sumber-dana" onchange="onSumberDanaChanged()" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 font-medium">
+            <option value="">-- Pilih Sumber Dana Pembelian Inventaris --</option>
+            <option value="Kas Inventaris">Kas Inventaris (Mengurangi Kas Inventaris)</option>
+            <option value="Kas RT">Kas RT (Mengurangi Kas Utama RT)</option>
+            <option value="Cash / Swadaya">Cash / Swadaya (Tanpa Mengurangi Saldo Kas)</option>
+          </select>
+        </div>
+
+        <!-- Info Saldo Real-time -->
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2" id="box-saldo-kas-info">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-600 flex items-center gap-1.5"><i class="fas fa-wallet text-teal-600"></i> Saldo Kas Inventaris:</span>
+            <span class="font-bold text-gray-800" id="info-saldo-kas-inv">Memuat...</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-600 flex items-center gap-1.5"><i class="fas fa-building-columns text-blue-600"></i> Saldo Kas RT (Utama):</span>
+            <span class="font-bold text-gray-800" id="info-saldo-kas-rt">Memuat...</span>
+          </div>
+          <p id="pbl-saldo-warning" class="text-[11px] text-amber-700 font-medium hidden mt-1"></p>
+        </div>
+
+        <!-- Checkbox Posting Langsung -->
+        <div id="pbl-container-posting-check" class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="pbl-posting-langsung" checked class="w-4 h-4 text-teal-600 rounded border-gray-300">
+          <label for="pbl-posting-langsung" class="text-xs text-gray-700 font-medium cursor-pointer">
+            Posting otomatis ke buku Kas saat disimpan (mengurangi saldo kas terkait)
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Tanggal Transaksi</label>
+            <input type="date" id="pbl-tanggal" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Keterangan / Toko</label>
+            <input type="text" id="pbl-keterangan" placeholder="Contoh: Toko Berkah / Nota 123" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-pembelian')" class="btn btn-secondary cursor-pointer text-xs">Batal</button>
+        <button type="button" onclick="savePembelian()" class="btn btn-primary cursor-pointer text-xs flex items-center gap-1.5" id="btn-save-pembelian">
+          <i class="fas fa-save"></i> Simpan Pembelian
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 3: TAMBAH PEMINJAMAN INVENTARIS
+       (Pilih barang via Pop-up, Ganti tipe peminjam otomatis kosongkan nama & alamat)
+       ═════════════════════════════════════════════ -->
+  <div id="modal-peminjaman" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base">Form Peminjaman Barang Inventaris</h3>
+          <p class="text-[11px] text-gray-500">Maksimal pinjam sesuai stok barang kondisi baik yang tersedia saat ini</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-peminjaman')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+
+        <!-- Pemilihan Barang via Pop-up -->
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Barang yang Dipinjam <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="pjm-nama-barang-display" readonly placeholder="Klik Cari Barang Inventaris..." class="form-input flex-1 border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 font-medium text-gray-800">
+            <input type="hidden" id="pjm-id-barang">
+            <button type="button" onclick="openModalCariBarangPjm()" class="px-3.5 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0">
+              <i class="fas fa-search text-teal-600"></i> Cari Barang
+            </button>
+          </div>
+          <div id="pjm-stok-box" class="mt-2 p-2.5 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-between hidden">
+            <span class="text-teal-800 font-medium">Stok Siap Tersedia (Kondisi Baik):</span>
+            <span class="font-bold text-teal-700 text-sm" id="pjm-stok-tersedia-label">0 unit</span>
+          </div>
+        </div>
+
+        <!-- Jumlah Pinjam (Max = Stok Tersedia) -->
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Jumlah Unit yang Dipinjam <span class="text-red-500">*</span></label>
+          <input type="number" id="pjm-jumlah" min="1" placeholder="1" oninput="validasiMaksimalPinjam()" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 font-bold text-gray-800">
+          <p id="pjm-jumlah-warning" class="text-[11px] text-red-500 font-semibold mt-1 hidden"></p>
+        </div>
+
+        <!-- Tipe Peminjam: Warga RT vs Luar RT -->
+        <div class="bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <label class="font-semibold text-gray-700 mb-2 block">Kategori Peminjam:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition bg-white" id="label-tipe-pjm-warga">
+              <input type="radio" name="pjm_tipe_peminjam" value="Warga RT" checked onchange="togglePjmTipePeminjam()">
+              <span class="font-medium text-gray-800">Warga RT (Data Otomatis)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer transition bg-white" id="label-tipe-pjm-luar">
+              <input type="radio" name="pjm_tipe_peminjam" value="Luar RT" onchange="togglePjmTipePeminjam()">
+              <span class="font-medium text-gray-800">Warga di Luar RT (Manual)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Nama Peminjam & Pop-up Cari Warga RT -->
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Nama Peminjam <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="pjm-peminjam" placeholder="Ketik nama atau klik Cari Warga RT..." class="form-input flex-1 border border-gray-300 rounded-lg px-3 py-2 font-medium">
+            <input type="hidden" id="pjm-id-kk">
+            <button type="button" id="btn-cari-warga-pjm" onclick="openModalCariWargaPjm()" class="px-3.5 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0">
+              <i class="fas fa-users text-teal-600"></i> Cari Warga RT
+            </button>
+          </div>
+          <p id="pjm-warga-info" class="text-xs text-teal-700 mt-1.5 hidden"></p>
+        </div>
+
+        <!-- Alamat Peminjam & No Telp -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Alamat / Nomor Rumah</label>
+            <input type="text" id="pjm-alamat" placeholder="Alamat peminjam..." class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">No. Telepon / WA</label>
+            <input type="text" id="pjm-telp" placeholder="08xxxxxxxxxx" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <!-- Jadwal Pinjam -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Tanggal Pinjam <span class="text-red-500">*</span></label>
+            <input type="date" id="pjm-tgl-pinjam" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="font-semibold text-gray-700 mb-1 block">Rencana Tanggal Kembali <span class="text-red-500">*</span></label>
+            <input type="date" id="pjm-tgl-rencana" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Keperluan / Keterangan Peminjaman</label>
+          <textarea id="pjm-keterangan" rows="2" placeholder="Contoh: Acara syukuran keluarga / kerja bakti RT" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-peminjaman')" class="btn btn-secondary cursor-pointer text-xs">Batal</button>
+        <button type="button" onclick="savePeminjaman()" class="btn btn-primary cursor-pointer text-xs flex items-center gap-1.5" id="btn-save-peminjaman">
+          <i class="fas fa-save"></i> Simpan Peminjaman
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 4: FORM PENGEMBALIAN & BAYAR KAS
+       ═════════════════════════════════════════════ -->
+  <div id="modal-kembalikan" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[90vh]">
+      <div class="modal-header px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-gray-800 text-sm sm:text-base">Pengembalian Barang Inventaris</h3>
+        <button type="button" onclick="closeModal('modal-kembalikan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="modal-body p-5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
+        <input type="hidden" id="kembali-id-pinjam">
+        <div class="p-3 bg-teal-50 border border-teal-200 rounded-xl space-y-1">
+          <p class="text-gray-700">Barang: <strong id="kembali-nama-barang" class="text-teal-900">-</strong></p>
+          <p class="text-gray-700">Peminjam: <strong id="kembali-peminjam" class="text-teal-900">-</strong> (<span id="kembali-jumlah-label">0 unit</span>)</p>
+        </div>
+
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Tanggal Pengembalian Aktual <span class="text-red-500">*</span></label>
+          <input type="date" id="kembali-tgl" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 font-medium">
+        </div>
+
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Kondisi Barang Saat Kembali</label>
+          <select id="kembali-kondisi" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="Baik">Baik (Lengkap & Berfungsi)</option>
+            <option value="Rusak">Rusak / Hilang</option>
+          </select>
+        </div>
+
+        <!-- Input Bayar Kas (Posting Otomatis ke Kas Inventaris) -->
+        <div class="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
+          <label class="font-semibold text-amber-900 block flex items-center gap-1.5">
+            <i class="fas fa-money-bill-wave text-amber-600"></i>
+            Pembayaran Kas / Uang Sewa / Penggantian (Rp)
+          </label>
+          <input type="number" id="kembali-bayar-kas" min="0" value="0" placeholder="0" class="form-input w-full border border-amber-300 rounded-lg px-3 py-2 font-bold text-gray-800">
+          <p class="text-[11px] text-amber-800 leading-relaxed">
+            <i class="fas fa-info-circle mr-1"></i>
+            Apabila pembayaran kas <strong>lebih dari Rp 0</strong> (uang sewa, sumbangan sukarela, atau denda penggantian), saat disimpan akan <strong>otomatis diposting menambah Kas Inventaris</strong>.
+          </p>
+        </div>
+
+        <div>
+          <label class="font-semibold text-gray-700 mb-1 block">Catatan Tambahan</label>
+          <textarea id="kembali-keterangan" rows="2" placeholder="Catatan kondisi saat kembali..." class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 resize-none"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeModal('modal-kembalikan')" class="btn btn-secondary cursor-pointer text-xs">Batal</button>
+        <button type="button" onclick="prosesKembalikan()" class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 cursor-pointer text-xs flex items-center gap-1.5" id="btn-proses-kembali">
+          <i class="fas fa-check-circle"></i> Simpan Pengembalian
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 5: POP-UP CARI BARANG UNTUK PEMBELIAN
+       ═════════════════════════════════════════════ -->
+  <div id="modal-cari-barang-pbl" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+          <i class="fas fa-boxes text-teal-600"></i> Pilih Barang Inventaris
+        </h3>
+        <button type="button" onclick="closeModal('modal-cari-barang-pbl')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="p-4 border-b border-gray-100">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-barang-pbl-input" oninput="filterCariBarangPbl()" placeholder="Ketik nama barang, kode, atau kategori..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+      <div class="modal-body p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-barang-pbl-container">
+        <!-- Render dinamis barang -->
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-barang-pbl')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 5B: POP-UP CARI BARANG UNTUK PEMINJAMAN
+       (Hanya menampilkan stok barang kondisi baik yang tersedia)
+       ═════════════════════════════════════════════ -->
+  <div id="modal-cari-barang-pjm" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fas fa-boxes text-teal-600"></i> Pilih Barang untuk Dipinjam
+          </h3>
+          <p class="text-[11px] text-gray-500">Pilih barang dengan stok tersedia dalam kondisi baik</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-barang-pjm')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="p-4 border-b border-gray-100">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-barang-pjm-input" oninput="filterCariBarangPjm()" placeholder="Ketik nama barang, kode, atau kategori..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+      <div class="modal-body p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-barang-pjm-container">
+        <!-- Render dinamis barang pinjam -->
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-barang-pjm')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 6: POP-UP CARI WARGA RT (UNTUK PINJAM)
+       ═════════════════════════════════════════════ -->
+  <div id="modal-cari-warga-pjm" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fas fa-users text-teal-600"></i> Pilih Warga RT Peminjam
+          </h3>
+          <p class="text-[11px] text-gray-500">Dapat memilih Kepala Keluarga maupun Anggota Keluarga di RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-warga-pjm')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="p-4 border-b border-gray-100">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-warga-pjm-input" oninput="filterCariWargaPjm()" placeholder="Ketik nama warga, NIK, alamat, atau no rumah..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+      <div class="modal-body p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-warga-pjm-container">
+        <!-- Render dinamis warga -->
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-warga-pjm')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 6B: POP-UP CARI KEPALA KELUARGA (LOKASI PENYIMPANAN INVENTARIS)
+       ═════════════════════════════════════════════ -->
+  <div id="modal-cari-kk-penyimpanan" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fas fa-home text-amber-600"></i> Pilih Kepala Keluarga (Lokasi Penyimpanan)
+          </h3>
+          <p class="text-[11px] text-gray-500">Pilih Kepala Keluarga warga RT tempat inventaris disimpan</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-kk-penyimpanan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="p-4 border-b border-gray-100">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-kk-penyimpanan-input" oninput="filterCariKKPenyimpanan()" placeholder="Ketik nama Kepala Keluarga, NIK, alamat, atau no rumah..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+        </div>
+      </div>
+      <div class="modal-body p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-kk-penyimpanan-container">
+        <!-- Render dinamis daftar KK -->
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-kk-penyimpanan')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═════════════════════════════════════════════
+       MODAL 7: PRATINJAU & CETAK PDF INVENTARIS
+       ═════════════════════════════════════════════ -->
+  <div id="modal-pdf-inventaris" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between p-4 border-b">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-file-pdf text-rose-600 text-lg"></i>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base">Pratinjau PDF Data Inventaris RT</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-pdf-inventaris')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
+          <i class="fas fa-times text-lg"></i>
+        </button>
+      </div>
+      <div class="flex-1 p-2 bg-gray-100 overflow-hidden">
+        <iframe id="iframe-pdf-inventaris" class="w-full h-full min-h-[500px] border-0 rounded-lg bg-white shadow-inner"></iframe>
+      </div>
+      <div class="flex items-center justify-between p-4 border-t bg-gray-50 rounded-b-2xl">
+        <span class="text-xs text-gray-500"><i class="fas fa-info-circle mr-1"></i> File PDF otomatis diunduh ke perangkat Anda.</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="cetakIframePDF('iframe-pdf-inventaris')" class="btn btn-primary cursor-pointer text-xs flex items-center gap-1.5">
+            <i class="fas fa-print"></i> Cetak Dokumen
+          </button>
+          <button type="button" onclick="closeModal('modal-pdf-inventaris')" class="btn btn-secondary cursor-pointer text-xs">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Kategori Inventaris (Khusus Admin / Pengurus RT) -->
+  <div id="modal-kelola-kategori-inv" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-boxes text-teal-600"></i> Kelola Kategori Inventaris
+          </h3>
+          <p class="text-[11px] text-gray-500">Khusus Otorisasi: Admin atau Pengurus RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-kelola-kategori-inv')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 bg-teal-50/40">
+        <label class="form-label text-xs font-semibold text-gray-700 mb-1.5 block">Tambah Kategori Baru</label>
+        <div class="flex gap-2">
+          <input type="text" id="inp-tambah-kategori-inv" placeholder="Contoh: Sound System / Perlengkapan Dapur..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-white" onkeydown="if(event.key==='Enter') tambahKategoriInvBaru()">
+          <button type="button" onclick="tambahKategoriInvBaru()" class="btn btn-primary text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shadow-sm" id="btn-tambah-kategori-inv">
+            <i class="fa fa-plus"></i> Tambah
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body p-4 overflow-y-auto flex-1 space-y-2">
+        <p class="text-xs font-bold text-gray-600 uppercase mb-2">Daftar Kategori Tersedia</p>
+        <div id="list-kelola-kategori-inv-container" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden bg-white">
+          <!-- Render dinamis kategori -->
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+        <button type="button" onclick="resetKategoriInvKeDefault()" class="btn btn-sm btn-secondary text-xs text-amber-700 hover:text-amber-900 border border-amber-300 bg-amber-50 cursor-pointer flex items-center gap-1" title="Kembalikan daftar ke kategori standar">
+          <i class="fa fa-rotate-left"></i> Reset Standar
+        </button>
+        <button type="button" onclick="closeModal('modal-kelola-kategori-inv')" class="btn btn-secondary text-xs cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-inventaris -->
+
+
+<style>
+.active-inv-tab {
+  color: var(--color-primary, #0d9488) !important;
+  border-bottom-color: var(--color-primary, #0d9488) !important;
+  background-color: white !important;
+}
+.inv-tab-btn { border-bottom: 2px solid transparent; }
+</style>

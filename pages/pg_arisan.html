@@ -1,0 +1,1051 @@
+﻿<div id="page-arisan" class="page-content">
+  <!-- ── 1. HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 text-amber-300 font-bold">
+        <i class="fa fa-dice text-lg"></i>
+      </span>
+      <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Arisan Warga RT</h2>
+    </div>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">
+      Pengelolaan arisan warga RT diundi setiap bulan hingga seluruh peserta mendapat arisan. Terintegrasi dengan Kas RT dan Tabungan Warga.
+    </p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR TERSENDIRI ── -->
+  <div class="page-action-toolbar p-4 rounded-2xl mb-6 flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="openModalAturArisan()" class="btn btn-secondary text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-atur-arisan">
+        <i class="fa fa-sliders-h mr-1.5 text-[#0F4C81]"></i> Atur Arisan
+      </button>
+      <button type="button" onclick="openModalTambahAnggotaArisan()" class="btn btn-primary text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-tambah-anggota-arisan">
+        <i class="fa fa-user-plus mr-1.5"></i> Tambah Anggota Arisan
+      </button>
+    </div>
+  </div>
+
+  <!-- ── 2. STATISTIK RINGKAS SIKLUS ARISAN ── -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Tarif Arisan</p>
+        <p class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-arisan-tarif">Rp 0</p>
+        <p class="text-[10px] text-blue-200 mt-0.5" id="stat-arisan-mulai">Mulai: -</p>
+      </div>
+      <i class="fa fa-tag text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-indigo-100 uppercase tracking-wider">Total Peserta / Slot</p>
+        <p class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-arisan-total-slot">0 Peserta</p>
+        <p class="text-[10px] text-indigo-200 mt-0.5">Seluruh Slot Terdaftar</p>
+      </div>
+      <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Sudah Dapat</p>
+        <p class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-arisan-sudah-dapat">0 Peserta</p>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Pemenang Siklus Ini</p>
+      </div>
+      <i class="fa fa-trophy text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Belum Mendapat</p>
+        <p class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-arisan-belum-dapat">0 Peserta</p>
+        <p class="text-[10px] text-amber-200 mt-0.5">Kandidat Undian</p>
+      </div>
+      <i class="fa fa-hourglass-half text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <div class="bg-gradient-to-br from-purple-600 to-purple-800 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden col-span-2 sm:col-span-1">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-purple-100 uppercase tracking-wider">Status Putaran</p>
+        <div class="mt-1" id="stat-arisan-status-badge">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-xs">
+            Siklus Berjalan
+          </span>
+        </div>
+        <p class="text-[10px] text-purple-200 mt-0.5" id="stat-arisan-putaran">Putaran Ke-1</p>
+      </div>
+      <i class="fa fa-sync text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- ── 2.5 BANNER KETENTUAN ATURAN & STATUS PUTARAN ARISAN ── -->
+  <div id="banner-status-putaran-arisan" class="mb-5"></div>
+
+  <!-- ── 3. SUB-TAB BAR ── -->
+  <div class="sub-tab-bar mb-6">
+    <button type="button" id="tab-btn-peserta" onclick="switchArisanTab('peserta')" class="sub-tab-btn active text-xs sm:text-sm">
+      <i class="fa fa-list-check mr-1.5"></i> Daftar Peserta Arisan
+    </button>
+    <button type="button" id="tab-btn-undian" onclick="switchArisanTab('undian')" class="sub-tab-btn text-xs sm:text-sm">
+      <i class="fa fa-dharmachakra mr-1.5"></i> Undian &amp; Roda Putar
+    </button>
+    <button type="button" id="tab-btn-laporan" onclick="switchArisanTab('laporan')" class="sub-tab-btn text-xs sm:text-sm">
+      <i class="fa fa-file-invoice-dollar mr-1.5"></i> Laporan Tabungan &amp; Kas
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB 1: DAFTAR PESERTA ARISAN (TABEL UTAMA)
+       ════════════════════════════════════════════════════════════════ -->
+  <div id="panel-arisan-peserta" class="arisan-panel">
+    <!-- Filter Periode & Pencarian -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="text-xs font-bold text-gray-700">Periode Arisan:</label>
+        <select id="filter-bulan" class="form-input text-xs w-36 font-semibold" onchange="loadDaftarPeserta()">
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11" selected>November</option>
+          <option value="12">Desember</option>
+        </select>
+        <input type="number" id="filter-tahun" min="2020" max="2035" value="2026" class="form-input text-xs w-24 text-center font-bold" onchange="loadDaftarPeserta()">
+        <button type="button" onclick="loadDaftarPeserta()" class="btn btn-secondary text-xs font-semibold cursor-pointer">
+          <i class="fa fa-filter mr-1 text-teal-600"></i> Tampilkan
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="filter-status-bayar" class="form-input text-xs" onchange="filterPesertaTable()">
+          <option value="">-- Semua Status Bayar --</option>
+          <option value="sudah dibayar">Sudah Dibayar</option>
+          <option value="belum dibayar">Belum Dibayar</option>
+        </select>
+        <select id="filter-status-arisan" class="form-input text-xs" onchange="filterPesertaTable()">
+          <option value="">-- Semua Status Arisan --</option>
+          <option value="belum mendapat arisan">Belum Mendapat Arisan</option>
+          <option value="dapat arisan">Sudah Dapat Arisan</option>
+        </select>
+        <input type="text" id="search-peserta" placeholder="Cari Nama KK / Nama Arisan..." class="form-input text-xs w-52 sm:w-60" oninput="filterPesertaTable()">
+      </div>
+    </div>
+
+    <!-- Ringkasan Periode Ini -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Sudah Dibayar</p>
+          <p class="text-xl sm:text-2xl font-black text-white mt-0.5" id="sum-sudah-bayar">0 Peserta</p>
+          <p class="text-[10px] text-emerald-200 font-bold mt-0.5" id="sum-nominal-sudah">Rp 0</p>
+        </div>
+        <i class="fa fa-check-double text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Belum Dibayar</p>
+          <p class="text-xl sm:text-2xl font-black text-white mt-0.5" id="sum-belum-bayar">0 Peserta</p>
+          <p class="text-[10px] text-rose-200 font-bold mt-0.5" id="sum-nominal-belum">Rp 0</p>
+        </div>
+        <i class="fa fa-times-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Talangan Kas RT</p>
+          <p class="text-xl sm:text-2xl font-black text-white mt-0.5" id="sum-talangan-kas">Rp 0</p>
+          <p class="text-[10px] text-amber-200 mt-0.5">Wajib Dikembalikan KK</p>
+        </div>
+        <i class="fa fa-hand-holding-dollar text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-cyan-100 uppercase tracking-wider">Ambil Tabungan</p>
+          <p class="text-xl sm:text-2xl font-black text-white mt-0.5" id="sum-potong-tabungan">Rp 0</p>
+          <p class="text-[10px] text-cyan-200 mt-0.5">Dipotong dari Rekening</p>
+        </div>
+        <i class="fa fa-piggy-bank text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- Banner Informasi Syarat Undian -->
+    <div id="banner-syarat-undian" class="mb-4 p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <i class="fa fa-info-circle text-base" id="icon-syarat-undian"></i>
+        <span id="text-syarat-undian">Memeriksa status pembayaran seluruh peserta...</span>
+      </div>
+      <button type="button" onclick="switchArisanTab('undian')" class="btn btn-sm btn-secondary text-xs font-semibold cursor-pointer">
+        <i class="fa fa-dharmachakra mr-1"></i> Buka Menu Undian
+      </button>
+    </div>
+
+    <!-- Tabel Daftar Peserta Arisan -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+        <h4 class="font-bold text-gray-800 text-sm flex items-center gap-2">
+          <i class="fa fa-users text-teal-600"></i> Daftar Peserta Arisan Periode <span id="label-periode-tabel" class="text-teal-700 font-extrabold">11-2026</span>
+        </h4>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-gray-500 mr-1" id="label-total-tabel">0 Peserta</span>
+          <button type="button" onclick="exportDaftarPesertaArisanPDF()" class="btn btn-sm btn-secondary text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100 font-semibold cursor-pointer shadow-xs flex items-center gap-1.5" id="btn-export-peserta-arisan-pdf" title="Ekspor daftar peserta & status setoran arisan ke format PDF">
+            <i class="fa fa-file-pdf text-rose-600"></i> Ekspor PDF
+          </button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th class="w-10 text-center">No</th>
+              <th class="min-w-[190px]">Nama Peserta / Nama KK</th>
+              <th class="text-right">Tarif</th>
+              <th class="text-center">Status Bayar</th>
+              <th class="text-center">Metode Pembayaran</th>
+              <th>Status Arisan</th>
+              <th class="text-center w-56">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-peserta-arisan">
+            <tr><td colspan="7" class="text-center py-8 text-gray-400 text-xs"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB 2: UNDIAN & RODA PUTAR
+       ════════════════════════════════════════════════════════════════ -->
+  <div id="panel-arisan-undian" class="arisan-panel hidden">
+    <!-- Aturan Pengundian Banner -->
+    <div class="bg-teal-50 border border-teal-200 p-4 rounded-2xl mb-6">
+      <h4 class="font-bold text-teal-900 text-sm flex items-center gap-2">
+        <i class="fa fa-gavel text-teal-700"></i> Ketentuan Pengundian Arisan Warga RT
+      </h4>
+      <p class="text-xs text-teal-800 mt-1 leading-relaxed">
+        &bull; <strong>Seluruh peserta arisan wajib membayar arisan per bulan</strong> sampai dengan semua anggota/peserta telah mendapat arisan.<br>
+        &bull; <strong>Arisan hanya diundi setelah semua anggota/peserta membayar arisan pada bulan berjalan</strong>.<br>
+        &bull; Undian dilakukan menggunakan <strong>Roda Putar</strong> atau <strong>alat lain secara manual (tanpa aplikasi)</strong> yang berisi KK / nama peserta yang <strong>belum mendapatkan arisan</strong> sehingga ditetapkan pemenang.
+      </p>
+    </div>
+
+    <!-- Status Kelayakan Undian Bulan Ini -->
+    <div id="box-kelayakan-undian" class="p-4 rounded-2xl border mb-6 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-50 border-amber-200 text-amber-900">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center font-bold text-lg">
+          <i class="fa fa-exclamation-triangle" id="icon-kelayakan"></i>
+        </div>
+        <div>
+          <h5 class="font-bold text-sm" id="title-kelayakan">Memeriksa Pembayaran Periode...</h5>
+          <p class="text-xs mt-0.5" id="desc-kelayakan">Menghitung jumlah peserta yang telah membayar.</p>
+        </div>
+      </div>
+      <button type="button" onclick="loadKandidatUndian()" class="btn btn-secondary btn-sm text-xs cursor-pointer">
+        <i class="fa fa-sync-alt mr-1"></i> Refresh Undian
+      </button>
+    </div>
+
+    <!-- Roda Putar & Form Tetapkan Pemenang Manual -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+      <!-- Kolom Kiri: Roda Putar Canvas -->
+      <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+          <div>
+            <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa fa-dharmachakra text-teal-600"></i> Roda Putar Undian Arisan
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5">Memuat nama peserta yang belum mendapatkan arisan</p>
+          </div>
+          <span class="badge badge-teal text-xs font-semibold" id="badge-kandidat-wheel">0 Peserta</span>
+        </div>
+
+        <!-- Wheel Container -->
+        <div class="relative flex flex-col items-center justify-center my-2" style="min-height: 380px;">
+          <!-- Arrow Pointer (Top Center) -->
+          <div class="absolute -top-3 z-20 pointer-events-none flex flex-col items-center">
+            <div style="width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #e11d48; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));"></div>
+            <div class="w-2.5 h-2.5 bg-rose-700 rounded-full -mt-1 shadow-sm"></div>
+          </div>
+
+          <!-- Canvas Roda Putar -->
+          <canvas id="canvas-wheel" width="360" height="360" class="rounded-full shadow-lg border-4 border-teal-600 bg-white max-w-full"></canvas>
+
+          <!-- Overlay jika semua sudah dapat arisan -->
+          <div id="wheel-selesai-overlay" class="hidden absolute inset-0 bg-white/95 rounded-full flex flex-col items-center justify-center p-6 text-center border border-teal-100">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+              <i class="fa fa-trophy text-3xl"></i>
+            </div>
+            <h4 class="font-bold text-gray-800 text-sm">Semua Peserta Sudah Dapat Arisan!</h4>
+            <p class="text-xs text-gray-500 mt-1 max-w-[240px]">
+              Siklus putaran telah selesai karena semua anggota telah menang.
+            </p>
+            <button type="button" onclick="konfirmasiResetSiklus()" class="btn btn-primary btn-sm mt-3 shadow-sm cursor-pointer">
+              <i class="fa fa-sync-alt mr-1"></i> Mulai Putaran Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Wheel Buttons -->
+        <div class="mt-4 flex items-center gap-3 w-full justify-center">
+          <button type="button" id="btn-spin-wheel" onclick="spinWheel()" class="btn btn-primary px-8 py-3 text-sm font-bold shadow-md cursor-pointer flex items-center gap-2">
+            <i class="fa fa-play"></i> PUTAR RODA UNDIAN
+          </button>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Tetapkan Pemenang Manual (Kocokan Tanpa Aplikasi) -->
+      <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div>
+          <div class="border-b border-gray-100 pb-3 mb-4">
+            <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa fa-award text-amber-500"></i> Tetapkan Pemenang Undian
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5">
+              Digunakan jika diundi dengan alat lain secara manual (tanpa aplikasi) atau penetapan langsung.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="form-label text-xs font-semibold text-gray-700">
+                Pilih Peserta Belum Mendapat Arisan <span class="required text-rose-500">*</span>
+              </label>
+              <select id="form-undian-peserta" class="form-input text-xs">
+                <option value="">-- Pilih Peserta Belum Menang --</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="form-label text-xs font-semibold text-gray-700">Tanggal</label>
+                <input type="number" id="form-undian-tgl" min="1" max="31" class="form-input text-xs font-bold text-center">
+              </div>
+              <div>
+                <label class="form-label text-xs font-semibold text-gray-700">Bulan</label>
+                <select id="form-undian-bulan" class="form-input text-xs font-semibold" onchange="updatePreviewStatusManual()">
+                  <option value="1">Januari</option>
+                  <option value="2">Februari</option>
+                  <option value="3">Maret</option>
+                  <option value="4">April</option>
+                  <option value="5">Mei</option>
+                  <option value="6">Juni</option>
+                  <option value="7">Juli</option>
+                  <option value="8">Agustus</option>
+                  <option value="9">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11" selected>November</option>
+                  <option value="12">Desember</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label text-xs font-semibold text-gray-700">Tahun</label>
+                <input type="number" id="form-undian-tahun" min="2020" max="2035" value="2026" class="form-input text-xs font-bold text-center" oninput="updatePreviewStatusManual()">
+              </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900">
+              <span class="font-semibold block mb-0.5">Format Status yang Disimpan:</span>
+              <span class="font-bold text-amber-950" id="preview-status-manual">dapat arisan tanggal 16 bulan November tahun 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-gray-100 mt-4">
+          <button type="button" onclick="simpanPemenangManualAction()" class="btn btn-primary w-full justify-center text-xs font-bold py-2.5 shadow-sm cursor-pointer" id="btn-simpan-pemenang-manual">
+            <i class="fa fa-check-circle mr-1.5"></i> Tetapkan Sebagai Pemenang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB 3: LAPORAN TABUNGAN & TALANGAN KAS
+       ════════════════════════════════════════════════════════════════ -->
+  <div id="panel-arisan-laporan" class="arisan-panel hidden">
+    <!-- Filter Periode Laporan -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <label class="text-xs font-bold text-gray-700">Periode Laporan:</label>
+        <select id="filter-lap-bulan" class="form-input text-xs w-36 font-semibold" onchange="loadLaporanArisan()">
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11" selected>November</option>
+          <option value="12">Desember</option>
+        </select>
+        <input type="number" id="filter-lap-tahun" min="2020" max="2035" value="2026" class="form-input text-xs w-24 text-center font-bold" onchange="loadLaporanArisan()">
+        <button type="button" onclick="loadLaporanArisan()" class="btn btn-secondary text-xs font-semibold cursor-pointer">
+          <i class="fa fa-sync-alt mr-1 text-teal-600"></i> Muat Ulang
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-toggle-lap-tab" onclick="switchSubLap('tab')" class="btn btn-sm btn-primary text-xs font-semibold cursor-pointer">
+          <i class="fa fa-wallet mr-1"></i> Laporan Arisan Lewat Tabungan
+        </button>
+        <button type="button" id="btn-toggle-lap-kas" onclick="switchSubLap('kas')" class="btn btn-sm btn-secondary text-xs font-semibold cursor-pointer">
+          <i class="fa fa-hand-holding-usd mr-1"></i> Laporan Talangan Kas RT
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-LAPORAN A: PEMBAYARAN ARISAN LEWAT TABUNGAN -->
+    <div id="sublap-tabungan" class="space-y-4">
+      <div class="bg-teal-50 border border-teal-200 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h4 class="font-bold text-teal-900 text-sm flex items-center gap-2">
+            <i class="fa fa-file-invoice text-teal-700"></i> Laporan Pembayaran Arisan Lewat Tabungan (Untuk Seksi Tabungan)
+          </h4>
+          <p class="text-xs text-teal-800 mt-0.5">
+            Laporan rincian pemotongan tabungan warga untuk diserahkan/meminta uang arisan kepada <strong>Seksi Tabungan</strong> sejumlah uang pada bulan diundinya arisan.
+          </p>
+        </div>
+        <button type="button" onclick="cetakLaporanTabunganPDF()" class="btn btn-export-pdf text-xs font-bold shadow-sm whitespace-nowrap cursor-pointer">
+          <i class="fa fa-print mr-1.5"></i> Ekspor / Cetak Berita Acara PDF
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <div class="relative z-10">
+            <p class="text-[11px] text-blue-100 font-semibold uppercase tracking-wider">Total Peserta Potong Tabungan</p>
+            <p class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-tab-count">0 Peserta</p>
+            <p class="text-[10px] text-blue-200 mt-0.5">Penarikan rekening mandiri</p>
+          </div>
+          <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <div class="relative z-10">
+            <p class="text-[11px] text-emerald-100 font-semibold uppercase tracking-wider">Total Diminta ke Seksi Tabungan</p>
+            <p class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-tab-total">Rp 0</p>
+            <p class="text-[10px] text-emerald-200 mt-0.5">Penyerahan fisik dana tabungan</p>
+          </div>
+          <i class="fa fa-wallet text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="w-10 text-center">No</th>
+                <th>Nama Kepala Keluarga</th>
+                <th>Nama Arisan (Peserta)</th>
+                <th>No. Rekening / No. KK</th>
+                <th class="text-center">Tanggal Potong</th>
+                <th class="text-right">Nominal (Rp)</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-lap-tabungan">
+              <tr><td colspan="7" class="text-center py-6 text-gray-400 text-xs">Memuat laporan tabungan...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-LAPORAN B: PEMBAYARAN ARISAN MELALUI TALANGAN KAS RT -->
+    <div id="sublap-kas" class="space-y-4 hidden">
+      <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2">
+            <i class="fa fa-book text-amber-700"></i> Laporan Pembayaran Arisan Melalui Talangan Kas RT (Untuk Bendahara RT)
+          </h4>
+          <p class="text-xs text-amber-800 mt-0.5">
+            Laporan untuk meminta uang talangan kepada <strong>Bendahara RT</strong> dan memonitor KK yang ditalangi yang <strong>wajib mengembalikan talangan kas</strong>.
+          </p>
+        </div>
+        <button type="button" onclick="cetakLaporanKasPDF()" class="btn btn-export-pdf text-xs font-bold shadow-sm whitespace-nowrap cursor-pointer">
+          <i class="fa fa-print mr-1.5"></i> Ekspor / Cetak Rekap Kas PDF
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <div class="relative z-10">
+            <p class="text-[11px] text-amber-100 font-semibold uppercase tracking-wider">Total Talangan Keluar</p>
+            <p class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-kas-total">Rp 0</p>
+            <p class="text-[10px] text-amber-200 mt-0.5">Pengeluaran Kas RT</p>
+          </div>
+          <i class="fa fa-hand-holding-dollar text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <div class="relative z-10">
+            <p class="text-[11px] text-emerald-100 font-semibold uppercase tracking-wider">Sudah Dikembalikan</p>
+            <p class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-kas-lunas">Rp 0</p>
+            <p class="text-[10px] text-emerald-200 mt-0.5">Pemasukan Kembali Kas</p>
+          </div>
+          <i class="fa fa-check-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+        </div>
+        <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <div class="relative z-10">
+            <p class="text-[11px] text-rose-100 font-semibold uppercase tracking-wider">Sisa Wajib Dikembalikan</p>
+            <p class="text-xl sm:text-2xl font-black text-white mt-1" id="lap-kas-sisa">Rp 0</p>
+            <p class="text-[10px] text-rose-200 mt-0.5">Kewajiban KK Aktif</p>
+          </div>
+          <i class="fa fa-clock text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="w-10 text-center">No</th>
+                <th>Nama Kepala Keluarga</th>
+                <th>Nama Arisan (Peserta)</th>
+                <th class="text-center">Periode</th>
+                <th class="text-center">Tgl Talangan</th>
+                <th class="text-right">Nominal (Rp)</th>
+                <th class="text-center">Status Pengembalian</th>
+                <th class="text-center">Tgl Lunas</th>
+                <th class="text-center w-36">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-lap-kas">
+              <tr><td colspan="9" class="text-center py-6 text-gray-400 text-xs">Memuat laporan talangan kas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       MODALS MODUL ARISAN
+       ════════════════════════════════════════════════════════════════ -->
+
+  <!-- Modal B: Tambah Anggota Arisan -->
+  <div id="modal-tambah-anggota" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-user-plus text-teal-600"></i> Tambah Anggota Arisan
+        </h3>
+        <button type="button" onclick="closeModal('modal-tambah-anggota')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4">
+        <!-- Nama KK + Tombol Pop-up Cari KK -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700">
+            Nama Kepala Keluarga (KK) <span class="required text-rose-500">*</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="form-tambah-nama-kk" readonly placeholder="Klik 'Cari KK' untuk memilih..." class="form-input text-xs font-semibold bg-gray-50 cursor-pointer flex-1" onclick="bukaModalCariKKArisan()">
+            <button type="button" onclick="bukaModalCariKKArisan()" class="btn btn-secondary text-xs font-semibold px-3 py-1.5">
+              <i class="fa fa-search mr-1 text-teal-600"></i> Cari KK
+            </button>
+          </div>
+          <input type="hidden" id="form-tambah-id-kk">
+          <input type="hidden" id="form-tambah-no-kk">
+          <p class="text-[11px] text-gray-400 mt-1" id="label-kk-terpilih-detail">Belum ada KK yang dipilih.</p>
+        </div>
+
+        <!-- Nama dalam arisan (nama peserta) -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700">
+            Nama dalam Arisan (Nama Peserta) <span class="required text-rose-500">*</span>
+          </label>
+          <input type="text" id="form-tambah-nama-peserta" placeholder="Contoh: Agus atau Ibu Agus" class="form-input text-xs font-bold text-gray-800" oninput="updateSimulasiNamaArisan()">
+          <p class="text-[11px] text-gray-400 mt-1">Nama ini yang akan ditampilkan pada daftar arisan dan undian.</p>
+        </div>
+
+        <!-- Jumlah arisan yang diikuti -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700">
+            Jumlah Arisan yang Diikuti <span class="required text-rose-500">*</span>
+          </label>
+          <input type="number" id="form-tambah-jumlah" min="1" max="15" value="1" class="form-input text-sm font-bold text-center" oninput="updateSimulasiNamaArisan()">
+          <p class="text-[11px] text-gray-400 mt-1">
+            Nama peserta arisan = nama peserta ditambahkan angka 1, 2, 3, dst... tergantung jumlah arisan yang diikuti.
+          </p>
+        </div>
+
+        <!-- Box Simulasi Nama Peserta Arisan -->
+        <div class="bg-teal-50 border border-teal-100 rounded-xl p-3">
+          <p class="text-[11px] font-semibold text-teal-900 uppercase">Simulasi Nama Peserta Arisan:</p>
+          <p class="text-xs font-bold text-teal-700 mt-1" id="simulasi-nama-peserta-arisan">-</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-tambah-anggota')" class="btn btn-secondary text-xs">Batal</button>
+        <button type="button" onclick="simpanAnggotaArisanAction()" class="btn btn-primary text-xs font-bold" id="btn-submit-tambah-anggota">
+          <i class="fa fa-save mr-1"></i> Simpan Anggota Arisan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal C: Form Atur Arisan (Bulan & Tahun Mulai, Tarif. Nama kelompok dihilangkan) -->
+  <div id="modal-atur-arisan" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-sliders-h text-teal-600"></i> Pengaturan Arisan Warga
+        </h3>
+        <button type="button" onclick="closeModal('modal-atur-arisan')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">
+              Bulan Mulai Arisan <span class="required text-rose-500">*</span>
+            </label>
+            <select id="form-atur-bulan" class="form-input text-xs font-semibold">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11" selected>November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">
+              Tahun Mulai Arisan <span class="required text-rose-500">*</span>
+            </label>
+            <input type="number" id="form-atur-tahun" min="2020" max="2035" value="2026" class="form-input text-xs font-bold text-center">
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700">
+            Tarif Arisan per Bulan per Slot (Rp) <span class="required text-rose-500">*</span>
+          </label>
+          <input type="number" id="form-atur-tarif" min="1000" step="5000" placeholder="Contoh: 50000" class="form-input text-sm font-bold text-teal-800">
+          <p class="text-[11px] text-gray-400 mt-1">Besaran tarif iuran arisan per nomor slot peserta.</p>
+        </div>
+
+        <div id="alert-atur-arisan-info" class="p-3 bg-teal-50 border border-teal-200 rounded-xl text-xs text-teal-800">
+          <div class="flex items-start gap-2">
+            <i class="fa fa-circle-info text-teal-600 mt-0.5"></i>
+            <div>
+              <span class="font-bold">Ketentuan Siklus Arisan:</span>
+              Aturan arisan yang ditetapkan awal ini berlaku mengikat sampai dengan seluruh peserta mendapatkan arisan (1 putaran selesai).
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-atur-arisan')" class="btn btn-secondary text-xs">Batal</button>
+        <button type="button" onclick="simpanPengaturanArisanAction()" class="btn btn-primary text-xs font-bold" id="btn-save-pengaturan">
+          <i class="fa fa-save mr-1"></i> Simpan Pengaturan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal C2: Mulai Putaran Baru Arisan (Dengan Pengaturan Baru) -->
+  <div id="modal-mulai-putaran-baru" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header bg-gradient-to-r from-teal-50 to-emerald-50">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-sync-alt text-teal-600"></i> Buat Putaran Arisan Baru
+        </h3>
+        <button type="button" onclick="closeModal('modal-mulai-putaran-baru')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-start gap-2">
+          <i class="fa fa-award text-emerald-600 text-sm mt-0.5 shrink-0"></i>
+          <div>
+            <span class="font-bold">Siklus Sebelumnya Telah Selesai:</span> Seluruh peserta telah memperoleh arisan. Anda dapat menentukan aturan baru (bulan mulai, tahun mulai, dan tarif baru) untuk putaran baru ini. Seluruh status pemenang akan direset sehingga siap diundi kembali.
+          </div>
+        </div>
+
+        <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs flex justify-between items-center">
+          <span class="text-gray-600 font-semibold">Putaran yang Akan Dibuat:</span>
+          <span class="font-black text-teal-700 text-sm" id="label-putaran-baru-nomor">Putaran Ke-2</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">
+              Bulan Mulai <span class="required text-rose-500">*</span>
+            </label>
+            <select id="form-putaran-baru-bulan" class="form-input text-xs font-semibold">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">
+              Tahun Mulai <span class="required text-rose-500">*</span>
+            </label>
+            <input type="number" id="form-putaran-baru-tahun" min="2020" max="2035" class="form-input text-xs font-bold text-center">
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700">
+            Tarif Arisan Baru per Bulan per Slot (Rp) <span class="required text-rose-500">*</span>
+          </label>
+          <input type="number" id="form-putaran-baru-tarif" min="1000" step="5000" class="form-input text-sm font-bold text-teal-800">
+          <p class="text-[11px] text-gray-400 mt-1">Besaran tarif iuran arisan per slot untuk putaran baru ini.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-mulai-putaran-baru')" class="btn btn-secondary text-xs">Batal</button>
+        <button type="button" onclick="simpanPutaranBaruAction()" class="btn btn-primary text-xs font-bold" id="btn-save-putaran-baru">
+          <i class="fa fa-check mr-1"></i> Mulai Putaran Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal D: Aksi Bayar Arisan -->
+  <div id="modal-bayar-arisan" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-wallet text-teal-600"></i> Bayar Arisan Peserta
+        </h3>
+        <button type="button" onclick="closeModal('modal-bayar-arisan')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4">
+        <!-- Rincian Peserta & Tarif -->
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-gray-500">Nama KK:</span>
+            <span class="font-bold text-gray-800" id="bayar-nama-kk">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">Nama Arisan (Peserta):</span>
+            <span class="font-bold text-teal-800" id="bayar-nama-arisan">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">Periode:</span>
+            <span class="font-bold text-gray-700" id="bayar-periode">-</span>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-gray-200">
+            <span class="text-gray-700 font-bold uppercase">Tarif Arisan:</span>
+            <span class="font-bold text-teal-700 text-sm" id="bayar-tarif">Rp 0</span>
+          </div>
+        </div>
+
+        <input type="hidden" id="bayar-id-aa">
+
+        <!-- Pilihan Metode Pembayaran -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-2 block">
+            Pilih Metode Pembayaran <span class="required text-rose-500">*</span>
+          </label>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl border border-gray-200 hover:border-teal-400 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+              <input type="radio" name="radio-metode-bayar" value="cash/tunai" checked onchange="toggleMetodeBayarBayar()" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800">Cash / Tunai</p>
+                <p class="text-[11px] text-gray-500">Warga membayar tunai langsung kepada pengurus arisan.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-xl border border-gray-200 hover:border-teal-400 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+              <input type="radio" name="radio-metode-bayar" value="talangan kas" onchange="toggleMetodeBayarBayar()" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800">Talangan Kas RT</p>
+                <p class="text-[11px] text-amber-700 font-medium">Mengurangi Kas RT, KK wajib mengembalikan kas nanti.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-xl border border-gray-200 hover:border-teal-400 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+              <input type="radio" name="radio-metode-bayar" value="ambil tabungan" onchange="toggleMetodeBayarBayar()" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800">Ambil Tabungan</p>
+                <p class="text-[11px] text-teal-700 font-medium">Otomatis mengurangi saldo rekening tabungan KK.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Info Saldo Tabungan KK (muncul saat ambil tabungan) -->
+        <div id="box-info-saldo-bayar" class="hidden bg-cyan-50 border border-cyan-200 rounded-xl p-3 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-cyan-900 font-semibold">Saldo Tabungan KK (<span id="saldo-bayar-kk-nama">-</span>):</span>
+            <span class="font-bold text-cyan-950 text-sm" id="saldo-bayar-nominal">Memeriksa...</span>
+          </div>
+          <p class="text-[11px] text-cyan-700 mt-1" id="saldo-bayar-msg">-</p>
+        </div>
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700">Tanggal Pembayaran</label>
+          <input type="date" id="bayar-tanggal" class="form-input text-xs">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-bayar-arisan')" class="btn btn-secondary text-xs">Batal</button>
+        <button type="button" onclick="simpanBayarArisanAction()" class="btn btn-primary text-xs font-bold" id="btn-save-bayar">
+          <i class="fa fa-check mr-1"></i> Simpan Pembayaran
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal E: Aksi Edit Pembayaran (Hanya ubah metode bayar, data lain readonly) -->
+  <div id="modal-edit-arisan" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-edit text-teal-600"></i> Ubah Metode Pembayaran
+        </h3>
+        <button type="button" onclick="closeModal('modal-edit-arisan')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4">
+        <!-- Data Lain Ditampilkan Readonly / Disabled Sesuai Permintaan User -->
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs space-y-2">
+          <div>
+            <label class="text-[10px] font-bold text-gray-400 uppercase">Nama Kepala Keluarga (Readonly)</label>
+            <input type="text" id="edit-nama-kk" readonly disabled class="form-input text-xs bg-gray-100 text-gray-700 cursor-not-allowed">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-gray-400 uppercase">Nama KK / Nama Arisan (Readonly)</label>
+            <input type="text" id="edit-nama-arisan" readonly disabled class="form-input text-xs bg-gray-100 text-gray-700 font-bold cursor-not-allowed">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-gray-400 uppercase">Tarif (Readonly)</label>
+              <input type="text" id="edit-tarif" readonly disabled class="form-input text-xs bg-gray-100 text-gray-700 font-bold cursor-not-allowed">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-gray-400 uppercase">Periode (Readonly)</label>
+              <input type="text" id="edit-periode" readonly disabled class="form-input text-xs bg-gray-100 text-gray-700 font-bold cursor-not-allowed">
+            </div>
+          </div>
+        </div>
+
+        <input type="hidden" id="edit-id-setoran">
+        <input type="hidden" id="edit-id-kk">
+
+        <!-- Ubah Metode Pembayaran -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-2 block">
+            Ubah Metode Pembayaran <span class="required text-rose-500">*</span>
+          </label>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl border border-gray-200 hover:border-teal-400 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+              <input type="radio" name="radio-metode-edit" value="cash/tunai" onchange="toggleMetodeBayarEdit()" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800">Cash / Tunai</p>
+                <p class="text-[11px] text-gray-500">Pembayaran tunai langsung.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-xl border border-gray-200 hover:border-teal-400 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+              <input type="radio" name="radio-metode-edit" value="talangan kas" onchange="toggleMetodeBayarEdit()" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800">Talangan Kas RT</p>
+                <p class="text-[11px] text-amber-700 font-medium">Mengurangi Kas RT, KK wajib mengembalikan kas nanti.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-xl border border-gray-200 hover:border-teal-400 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+              <input type="radio" name="radio-metode-edit" value="ambil tabungan" onchange="toggleMetodeBayarEdit()" class="mt-1">
+              <div>
+                <p class="text-xs font-bold text-gray-800">Ambil Tabungan</p>
+                <p class="text-[11px] text-teal-700 font-medium">Otomatis memotong saldo tabungan KK.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Info Saldo Tabungan KK (khusus ambil tabungan) -->
+        <div id="box-info-saldo-edit" class="hidden bg-cyan-50 border border-cyan-200 rounded-xl p-3 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-cyan-900 font-semibold">Informasi Saldo Tabungan KK (<span id="saldo-edit-kk-nama">-</span>):</span>
+            <span class="font-bold text-cyan-950 text-sm" id="saldo-edit-nominal">Memeriksa...</span>
+          </div>
+          <p class="text-[11px] text-cyan-700 mt-1" id="saldo-edit-msg">-</p>
+        </div>
+      </div>
+      <div class="modal-footer flex items-center justify-between">
+        <button type="button" onclick="konfirmasiBatalkanPembayaranArisan()" class="btn btn-secondary text-rose-600 hover:text-rose-800 border-rose-200 text-xs font-semibold cursor-pointer flex items-center gap-1" id="btn-batal-bayar-arisan">
+          <i class="fa fa-undo"></i> Batalkan Pembayaran
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modal-edit-arisan')" class="btn btn-secondary text-xs">Tutup</button>
+          <button type="button" onclick="simpanEditArisanAction()" class="btn btn-primary text-xs font-bold" id="btn-save-edit">
+            <i class="fa fa-save mr-1"></i> Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal F: Aksi Tetapkan Pemenang -->
+  <div id="modal-tetapkan-pemenang" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-award text-amber-500"></i> Tetapkan Pemenang Arisan
+        </h3>
+        <button type="button" onclick="closeModal('modal-tetapkan-pemenang')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-amber-800 font-medium">Nama KK:</span>
+            <span class="font-bold text-amber-950" id="menang-modal-nama-kk">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-amber-800 font-medium">Nama Peserta / Slot:</span>
+            <span class="font-bold text-amber-950" id="menang-modal-nama-arisan">-</span>
+          </div>
+        </div>
+
+        <input type="hidden" id="menang-modal-id-aa">
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">Tanggal</label>
+            <input type="number" id="menang-modal-tgl" min="1" max="31" class="form-input text-xs font-bold text-center" oninput="updatePreviewStatusPemenangModal()">
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">Bulan</label>
+            <select id="menang-modal-bulan" class="form-input text-xs font-semibold" onchange="updatePreviewStatusPemenangModal()">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11" selected>November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700">Tahun</label>
+            <input type="number" id="menang-modal-tahun" min="2020" max="2035" value="2026" class="form-input text-xs font-bold text-center" oninput="updatePreviewStatusPemenangModal()">
+          </div>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs">
+          <p class="text-gray-500 text-[11px] font-semibold uppercase">Status Arisan yang Akan Disimpan:</p>
+          <p class="font-bold text-teal-800 mt-1" id="preview-status-pemenang-modal">-</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-tetapkan-pemenang')" class="btn btn-secondary text-xs">Batal</button>
+        <button type="button" onclick="konfirmasiTetapkanPemenangAction()" class="btn btn-primary text-xs font-bold" id="btn-konfirmasi-tetapkan-pemenang">
+          <i class="fa fa-trophy mr-1"></i> Simpan Pemenang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal G: Pengembalian Talangan Kas RT -->
+  <div id="modal-kembalikan-talangan-kas" class="modal-overlay hidden">
+    <div class="modal-box max-w-md">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-hand-holding-usd text-emerald-600"></i> Pengembalian Talangan Kas RT
+        </h3>
+        <button type="button" onclick="closeModal('modal-kembalikan-talangan-kas')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-3">
+        <p class="text-xs text-gray-600">
+          Konfirmasi bahwa Kepala Keluarga telah mengembalikan uang talangan kas RT arisan:
+        </p>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Nama KK:</span>
+            <span class="font-bold text-gray-800" id="kembalikan-nama-kk">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Nama Arisan (Peserta):</span>
+            <span class="font-bold text-gray-800" id="kembalikan-nama-arisan">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Periode:</span>
+            <span class="font-bold text-gray-800" id="kembalikan-periode">-</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-emerald-200">
+            <span class="text-gray-700 font-bold">Nominal yang Dikembalikan:</span>
+            <span class="font-bold text-emerald-700 text-sm" id="kembalikan-nominal">Rp 0</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-500">
+          ⚡ Setelah dikonfirmasi, transaksi <strong>Pemasukan Kas RT (Pengembalian Talangan Arisan)</strong> otomatis tercatat di buku Kas RT.
+        </p>
+        <input type="hidden" id="kembalikan-id-setoran">
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-kembalikan-talangan-kas')" class="btn btn-secondary text-xs">Batal</button>
+        <button type="button" onclick="simpanKembalikanKasAction()" class="btn btn-primary text-xs font-bold bg-emerald-600 hover:bg-emerald-700 border-emerald-600" id="btn-confirm-kembalikan-kas">
+          <i class="fa fa-check-circle mr-1"></i> Konfirmasi Pengembalian Kas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal A: Pop-Up Cari KK Berdasarkan Nama (Sub-Modal di atas Form Tambah) -->
+  <div id="modal-cari-kk-arisan" class="fixed inset-0 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden" style="z-index: 99999 !important;">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] relative z-10 border border-teal-100">
+      <div class="px-6 py-4 border-b border-gray-200 bg-teal-50/50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-search text-teal-600"></i> Cari Kepala Keluarga (KK)
+          </h3>
+          <p class="text-[11px] text-gray-500">Pilih Kepala Keluarga untuk mendaftarkan slot peserta arisan</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-kk-arisan')" class="text-gray-400 hover:text-gray-600 p-1">
+          <i class="fa fa-times text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-3 border-b border-gray-100 bg-white">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="input-search-kk-modal" oninput="filterListCariKKArisan()"
+                 placeholder="Ketik nama KK, nomor rumah, atau nomor KK..."
+                 class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 font-medium">
+        </div>
+      </div>
+
+      <div class="p-3 overflow-y-auto flex-1 divide-y divide-gray-100 max-h-80 bg-white" id="list-cari-kk-arisan-container">
+        <!-- Render dinamis daftar KK -->
+      </div>
+
+      <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-kk-arisan')" class="px-4 py-1.5 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     LOGIKA CLIENT JAVASCRIPT MODUL ARISAN
+     ════════════════════════════════════════════════════════════════ -->

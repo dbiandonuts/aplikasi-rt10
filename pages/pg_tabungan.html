@@ -1,0 +1,543 @@
+﻿<div id="page-tabungan" class="page-content">
+  <!-- â”€â”€ HEADER HALAMAN â”€â”€ -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Tabungan Warga</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Catat dan kelola tabungan sukarela warga RT (Warga tidak diwajibkan menabung, bebas mulai Rp 0)</p>
+  </div>
+
+  <!-- â”€â”€ ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER â”€â”€ -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button type="button" onclick="openModalBukaRekening()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-buka-rekening">
+        <i class="fa fa-folder-plus text-white"></i> Buka Rekening Tabungan
+      </button>
+      <button type="button" onclick="openModalCatatTransaksiGeneral()" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-tambah-tabungan">
+        <i class="fa fa-plus-circle"></i> Catat Transaksi
+      </button>
+      <button type="button" onclick="eksporDaftarRekeningPDF()" class="btn btn-export-pdf shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-ekspor-rekening-pdf">
+        <i class="fa fa-file-pdf"></i> Ekspor PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistik Ringkasan Tabungan -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Pemilik Tabungan</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="sum-tabungan-rekening">0 Warga</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Rekening tabungan aktif</p>
+      </div>
+      <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Total Saldo Terkumpul</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="sum-tabungan-saldo">Rp 0</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Seluruh saldo tabungan</p>
+      </div>
+      <i class="fa fa-wallet text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-cyan-100 uppercase tracking-wider">Total Seluruh Setoran</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="sum-tabungan-setor">Rp 0</h3>
+        <p class="text-[10px] text-cyan-200 mt-0.5">Akumulasi uang masuk</p>
+      </div>
+      <i class="fa fa-arrow-down text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Total Penarikan</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="sum-tabungan-tarik">Rp 0</h3>
+        <p class="text-[10px] text-rose-200 mt-0.5">Akumulasi uang keluar</p>
+      </div>
+      <i class="fa fa-arrow-up text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Filter & Pencarian Tabungan -->
+  <div class="card p-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="relative sm:col-span-2">
+        <i class="fa fa-search absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+        <input type="text" id="filter-tabungan-search" oninput="filterDaftarRekening()" placeholder="Cari nama warga pemilik tabungan, no rumah, no rekening, atau KK..." class="form-input pl-8 text-xs w-full">
+      </div>
+      <div>
+        <select id="filter-tabungan-tipe" onchange="filterDaftarRekening()" class="form-input text-xs w-full">
+          <option value="Semua">Semua Status Warga</option>
+          <option value="Kepala Keluarga">Kepala Keluarga Saja</option>
+          <option value="Anggota Keluarga">Anggota Keluarga Saja</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Daftar Data Tabungan Warga -->
+  <div class="card p-0 overflow-hidden shadow-sm">
+    <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+      <div class="flex items-center gap-2">
+        <i class="fa fa-wallet text-teal-600"></i>
+        <h3 class="font-bold text-gray-800 text-xs sm:text-sm">Buku Rekening Tabungan Warga</h3>
+      </div>
+      <span class="text-xs text-gray-500" id="info-jumlah-rekening">Memuat data...</span>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead class="bg-gray-50/80 text-gray-700 uppercase font-bold text-[11px]">
+          <tr>
+            <th class="w-12 text-center">No</th>
+            <th>Nama & Status Warga</th>
+            <th>Alamat</th>
+            <th class="text-right">Saldo</th>
+            <th class="text-center w-48">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-rekening-tabungan" class="divide-y divide-gray-100">
+          <tr><td colspan="5" class="text-center py-10"><div class="spinner"></div><p class="text-xs text-gray-400 mt-2">Memuat daftar tabungan warga...</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 1: FORM BUKA REKENING TABUNGAN
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-buka-rekening" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-folder-plus text-teal-600"></i> Buka Rekening Tabungan Warga
+          </h3>
+          <p class="text-[11px] text-gray-500">Pendaftaran sukarela (Warga tidak diwajibkan menabung)</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-buka-rekening')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+        <!-- Input Nama Warga & Pop-up Cari Warga -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Warga Pemilik Rekening <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="buka-nama-warga" readonly placeholder="Klik tombol Cari Warga..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 font-bold text-gray-800">
+            <input type="hidden" id="buka-id-warga">
+            <input type="hidden" id="buka-tipe-warga">
+            <input type="hidden" id="buka-id-kk">
+            <input type="hidden" id="buka-nomor-kk">
+            <input type="hidden" id="buka-no-rumah">
+            <button type="button" onclick="openModalCariWargaTabungan()" class="px-3.5 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0">
+              <i class="fa fa-search text-teal-600"></i> Cari Warga
+            </button>
+          </div>
+          <div id="buka-warga-info" class="p-2.5 bg-teal-50 border border-teal-200 rounded-lg mt-2 text-teal-900 hidden">
+            <!-- info terpilih -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Tanggal Pembukaan <span class="text-red-500">*</span></label>
+            <input type="date" id="buka-tgl" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Setoran Awal (Rp)</label>
+            <input type="number" id="buka-setoran-awal" min="0" value="0" placeholder="0" class="form-input w-full border border-teal-300 rounded-lg px-3 py-2 text-xs font-bold text-teal-800">
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-400 italic">Bebas setoran awal mulai dari Rp 0 (buka rekening tanpa saldo awal).</p>
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Keterangan / Catatan Rekening</label>
+          <textarea id="buka-keterangan" rows="2" placeholder="Contoh: Tabungan qurban / tabungan Idul Fitri / sukarela..." class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 text-xs"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-buka-rekening')" class="btn btn-secondary text-xs cursor-pointer">Batal</button>
+        <button type="button" onclick="simpanBukaRekening()" class="btn btn-primary text-xs cursor-pointer flex items-center gap-1.5" id="btn-save-buka-rek">
+          <i class="fa fa-save"></i> Buka Rekening Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 2: POP-UP CARI WARGA (UNTUK BUKA REKENING)
+       (Mendukung KK maupun Anggota, diprioritaskan KK)
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-cari-warga-tabungan" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-users text-teal-600"></i> Pilih Warga Pemilik Rekening
+          </h3>
+          <p class="text-[11px] text-gray-500">Mendukung Kepala Keluarga (Prioritas) maupun Anggota Keluarga di RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-warga-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <!-- Tab Kategori Prioritas KK vs Anggota -->
+      <div class="px-4 pt-3 pb-2 border-b border-gray-100 flex gap-2">
+        <button type="button" onclick="setPencarianWargaTab('KK')" id="tab-cari-kk" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition bg-teal-600 text-white flex items-center gap-1.5 shadow-sm">
+          <i class="fa fa-crown text-[10px] text-amber-300"></i> Kepala Keluarga (Prioritas)
+        </button>
+        <button type="button" onclick="setPencarianWargaTab('Anggota')" id="tab-cari-anggota" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center gap-1.5">
+          <i class="fa fa-user text-[10px]"></i> Anggota Keluarga
+        </button>
+        <button type="button" onclick="setPencarianWargaTab('Semua')" id="tab-cari-semua" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+          Semua
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-warga-tabungan-input" oninput="filterCariWargaTabungan()" placeholder="Ketik nama warga, NIK, alamat, atau no rumah..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+
+      <div class="modal-body p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-warga-tabungan-container">
+        <!-- Render dinamis daftar warga -->
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-warga-tabungan')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 3: FORM INPUT TRANSAKSI TABUNGAN (SETOR / TARIK)
+       (Digunakan baik via tombol umum maupun tombol aksi langsung)
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-transaksi-tabungan" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2" id="modal-tx-title">
+            <i class="fa fa-cash-register text-teal-600"></i> Catat Transaksi Tabungan
+          </h3>
+          <p class="text-[11px] text-gray-500" id="modal-tx-subtitle">Input setoran atau penarikan saldo tabungan warga</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-transaksi-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="modal-body p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+        <!-- Section Identitas Pemilik Rekening -->
+        <input type="hidden" id="tx-id-rekening">
+        <input type="hidden" id="tx-id-warga">
+        <input type="hidden" id="tx-nomor-kk">
+
+        <!-- Selector jika dipanggil dari tombol utama -->
+        <div id="tx-section-pilih-warga">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Pilih Warga Pemilik Tabungan <span class="text-red-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="tx-nama-display" readonly placeholder="Klik tombol Cari Rekening..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 font-bold text-gray-800">
+            <button type="button" onclick="openModalCariRekeningTx()" class="px-3.5 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0">
+              <i class="fa fa-search text-teal-600"></i> Cari Warga
+            </button>
+          </div>
+        </div>
+
+        <!-- Box Saldo Saat Ini -->
+        <div id="tx-box-saldo" class="p-3 bg-gradient-to-r from-teal-50 to-emerald-50 rounded-xl border border-teal-200 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-gray-500">Saldo Rekening Saat Ini:</p>
+            <h4 class="text-base sm:text-lg font-bold text-teal-900" id="tx-lbl-saldo-sekarang">Rp 0</h4>
+          </div>
+          <span class="text-[11px] text-teal-700 font-semibold px-2.5 py-1 bg-white rounded-lg border border-teal-100 shadow-xs" id="tx-lbl-rekening-no">-</span>
+        </div>
+
+        <!-- Jenis Transaksi (Setor / Tarik) -->
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1.5 block">Jenis Transaksi <span class="text-red-500">*</span></label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer bg-white hover:border-emerald-500 transition" id="label-tx-setor">
+              <input type="radio" name="tx_jenis" value="Setor" checked onchange="onTxJenisChanged()" class="text-emerald-600 focus:ring-emerald-500">
+              <div>
+                <span class="font-bold text-emerald-800 text-xs block"><i class="fa fa-arrow-down mr-1"></i> Setoran Tabungan (+)</span>
+                <span class="text-[10px] text-gray-400">Menambah saldo warga</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer bg-white hover:border-rose-500 transition" id="label-tx-tarik">
+              <input type="radio" name="tx_jenis" value="Tarik" onchange="onTxJenisChanged()" class="text-rose-600 focus:ring-rose-500">
+              <div>
+                <span class="font-bold text-rose-800 text-xs block"><i class="fa fa-arrow-up mr-1"></i> Penarikan Saldo (-)</span>
+                <span class="text-[10px] text-gray-400">Mengurangi saldo warga</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Tanggal Transaksi <span class="text-red-500">*</span></label>
+            <input type="date" id="tx-tanggal" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nominal (Rp) <span class="text-red-500">*</span></label>
+            <input type="number" id="tx-jumlah" min="1" placeholder="Contoh: 50000" class="form-input w-full border border-teal-300 rounded-lg px-3 py-2 text-xs font-bold text-gray-800">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Petugas Penerima / Pencatat</label>
+            <input type="text" id="tx-petugas" placeholder="Nama pengurus/petugas" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Keterangan / Keperluan</label>
+            <input type="text" id="tx-keterangan" placeholder="Catatan transaksi (opsional)" class="form-input w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-transaksi-tabungan')" class="btn btn-secondary text-xs cursor-pointer">Batal</button>
+        <button type="button" onclick="simpanTransaksiTabungan()" class="btn btn-primary text-xs cursor-pointer flex items-center gap-1.5" id="btn-save-tx">
+          <i class="fa fa-save"></i> Simpan Transaksi
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 3B: POP-UP CARI PEMILIK REKENING AKTIF (UNTUK CATAT TRANSAKSI)
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-cari-rekening-tx" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-address-book text-teal-600"></i> Pilih Rekening Tabungan Warga
+          </h3>
+          <p class="text-[11px] text-gray-500">Pilih warga yang sudah memiliki rekening tabungan aktif</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-rekening-tx')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-rekening-tx-input" oninput="filterCariRekeningTx()" placeholder="Ketik nama warga, no rumah, atau no rekening..." class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+
+      <div class="modal-body p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-rekening-tx-container">
+        <!-- Render dinamis daftar rekening -->
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-rekening-tx')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 4: POP-UP RIWAYAT TRANSAKSI TABUNGAN WARGA
+       (Filter Bulan & Tahun, Tanggal Awal & Akhir, Ascending)
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-riwayat-tabungan" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Header Info Pemilik Rekening -->
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 via-gray-50 to-teal-50 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-base flex-shrink-0 shadow-sm">
+            <i class="fa fa-book-open"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-gray-800 text-base" id="riwayat-nama-warga">Buku Tabungan Warga</h3>
+              <span class="badge bg-teal-100 text-teal-800 text-[10px]" id="riwayat-tipe-warga">Kepala Keluarga</span>
+            </div>
+            <p class="text-xs text-gray-500" id="riwayat-info-sub">No. Rekening: - &bull; Rumah: -</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right hidden sm:block">
+            <span class="text-[10px] text-gray-500 uppercase tracking-wider block font-semibold">Total Saldo Terkini</span>
+            <span class="text-lg font-bold text-teal-900" id="riwayat-saldo-terkini">Rp 0</span>
+          </div>
+          <button type="button" onclick="closeModal('modal-riwayat-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+        </div>
+      </div>
+
+      <!-- Filter Periode Riwayat (Bulan Tahun, Tanggal Awal & Tanggal Akhir) -->
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+          <div>
+            <label class="form-label font-semibold text-gray-700 mb-1 block">Filter Bulan & Tahun</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="riwayat-filter-bulan" onchange="onRiwayatBulanTahunChanged()" class="form-input text-xs">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+              <select id="riwayat-filter-tahun" onchange="onRiwayatBulanTahunChanged()" class="form-input text-xs">
+                <!-- Diisi dinamis -->
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="form-label font-semibold text-gray-700 mb-1 block">Tanggal Awal Transaksi</label>
+            <input type="date" id="riwayat-tgl-awal" onchange="loadRiwayatTransaksiAktif()" class="form-input text-xs w-full">
+          </div>
+          <div>
+            <label class="form-label font-semibold text-gray-700 mb-1 block">Tanggal Akhir Transaksi</label>
+            <input type="date" id="riwayat-tgl-akhir" onchange="loadRiwayatTransaksiAktif()" class="form-input text-xs w-full">
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="resetRiwayatFilterSemua()" class="btn btn-secondary text-xs flex-1 cursor-pointer">
+              Semua Waktu
+            </button>
+            <button type="button" onclick="loadRiwayatTransaksiAktif()" class="btn btn-primary text-xs px-3 cursor-pointer">
+              <i class="fa fa-filter"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat Transaksi (Urut Ascending dari Terlama ke Terbaru) -->
+      <div class="modal-body p-0 overflow-y-auto flex-1">
+        <div class="table-container">
+          <table class="w-full text-xs">
+            <thead class="bg-gray-50 text-gray-600 uppercase font-semibold text-[10px] sticky top-0 border-b border-gray-200">
+              <tr>
+                <th class="w-10 text-center">No</th>
+                <th>Tanggal</th>
+                <th class="text-right">Nominal</th>
+                <th class="text-right">Saldo Berjalan</th>
+                <th>Petugas</th>
+                <th class="text-center w-24">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-riwayat-transaksi" class="divide-y divide-gray-100">
+              <tr><td colspan="6" class="text-center py-8 text-gray-400"><div class="spinner inline-block mr-2"></div> Memuat riwayat transaksi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer Ringkasan Periode & Tombol Tutup -->
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-4 flex-wrap">
+          <div>Saldo Awal Bulan: <strong class="text-blue-700 font-semibold" id="riwayat-saldo-awal">Rp 0</strong></div>
+          <div>Total Setor: <strong class="text-emerald-700 font-semibold" id="riwayat-tot-setor">Rp 0</strong></div>
+          <div>Total Tarik: <strong class="text-rose-700 font-semibold" id="riwayat-tot-tarik">Rp 0</strong></div>
+          <div>Saldo Akhir: <strong class="text-teal-900 font-bold" id="riwayat-tot-saldo">Rp 0</strong></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="eksporRiwayatTransaksiPDF()" id="btn-ekspor-riwayat-pdf" class="btn btn-primary text-xs flex items-center gap-1.5 cursor-pointer shadow-sm">
+            <i class="fa fa-print"></i> Cetak / Ekspor PDF
+          </button>
+          <button type="button" onclick="closeModal('modal-riwayat-tabungan')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3B: POP-UP KETERANGAN TRANSAKSI TABUNGAN -->
+  <div id="modal-keterangan-tabungan" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="modal-header px-5 py-3.5 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-sm flex items-center gap-2">
+          <i class="fa fa-info-circle text-indigo-600"></i> Keterangan Transaksi
+        </h3>
+        <button type="button" onclick="closeModal('modal-keterangan-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
+          <i class="fa fa-times text-base"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-gray-700">
+        <div id="isi-keterangan-tabungan" class="p-3 bg-indigo-50/60 border border-indigo-100 rounded-xl leading-relaxed break-words"></div>
+        <div id="box-alasan-batal-tabungan" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 italic"></div>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-keterangan-tabungan')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 4: PRATINJAU PDF DAFTAR REKENING TABUNGAN
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-pdf-rekening-tabungan" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-4xl h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+          <i class="fa fa-file-pdf text-rose-600"></i> Pratinjau Dokumen Rekapitulasi Tabungan Warga
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="cetakIframePDFTabungan('iframe-pdf-rekening-tabungan')" class="btn btn-sm btn-primary text-xs flex items-center gap-1 cursor-pointer">
+            <i class="fa fa-print"></i> Cetak Dokumen
+          </button>
+          <button type="button" onclick="closeModal('modal-pdf-rekening-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
+            <i class="fa fa-times text-lg"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body p-0 flex-1 bg-gray-100 overflow-hidden">
+        <iframe id="iframe-pdf-rekening-tabungan" class="w-full h-full border-0 bg-white"></iframe>
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-xs">
+        <span class="text-gray-500"><i class="fa fa-info-circle mr-1"></i> File PDF otomatis diunduh ke komputer/HP Anda</span>
+        <button type="button" onclick="closeModal('modal-pdf-rekening-tabungan')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL 5: PRATINJAU PDF RIWAYAT TRANSAKSI TABUNGAN
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="modal-pdf-riwayat-tabungan" style="display: none;" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-4xl h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+          <i class="fa fa-file-pdf text-rose-600"></i> Pratinjau Buku Riwayat Transaksi Tabungan
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="cetakIframePDFTabungan('iframe-pdf-riwayat-tabungan')" class="btn btn-sm btn-primary text-xs flex items-center gap-1 cursor-pointer">
+            <i class="fa fa-print"></i> Cetak Dokumen
+          </button>
+          <button type="button" onclick="closeModal('modal-pdf-riwayat-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
+            <i class="fa fa-times text-lg"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body p-0 flex-1 bg-gray-100 overflow-hidden">
+        <iframe id="iframe-pdf-riwayat-tabungan" class="w-full h-full border-0 bg-white"></iframe>
+      </div>
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-xs">
+        <span class="text-gray-500"><i class="fa fa-info-circle mr-1"></i> File PDF otomatis diunduh ke komputer/HP Anda</span>
+        <button type="button" onclick="closeModal('modal-pdf-riwayat-tabungan')" class="btn btn-secondary text-xs cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     JAVASCRIPT LOGIC TABUNGAN WARGA
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- Bootstrap initialization for Tabungan Warga -->
+<script>
+  if (typeof window.initTabunganPage === 'function') {
+    setTimeout(window.initTabunganPage, 50);
+  }
+</script>

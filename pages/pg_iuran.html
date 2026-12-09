@@ -1,0 +1,950 @@
+﻿<!-- ============================================================
+     pg_iuran.html — Halaman Iuran RT Komprehensif
+     Fitur:
+     1. Otomatis Menampilkan Seluruh KK Aktif per Periode
+     2. 4 Pos Kas: Utama (RT), Sosial, 17-an, Lain
+     3. Rincian Pos Tunggakan Otomatis (Pos apa & Sebesar berapa)
+     4. Pengaturan Tarif Bulanan (Default bulan lalu) & Tarif Khusus Warga
+     5. Pengecualian Warga Bebas Iuran (Status: Dispensasi)
+     6. Posting Manual ke Arus Kas & Penguncian (Locking) Data
+     7. Form Bayar Tunggakan Kapan Saja (Hanya pos tertunggak, max validation, cicil)
+     8. Riwayat Iuran KK & Log Transaksi Pembayaran
+     ============================================================ -->
+
+<div id="page-iuran" class="page-content space-y-6">
+
+  <!-- ── 1. HEADER HALAMAN (Gaya Terpadu seperti Tabungan & Arisan) ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/15 text-amber-300 font-bold">
+        <i class="fa-solid fa-hand-holding-dollar text-xl"></i>
+      </span>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Iuran Warga RT</h2>
+          <span id="badge-posting-status" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-300 text-[#0F4C81]">
+            <i class="fa-solid fa-clock mr-1"></i> Belum Diposting
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">Pengelolaan iuran 4 pos kas, pencatatan tunggakan, dan integrasi arus kas</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACTION TOOLBAR TERSENDIRI ── -->
+  <div class="page-action-toolbar p-4 rounded-2xl mb-6 flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="bukaModalLaporanPotongTabungan()" class="btn btn-secondary text-xs sm:text-sm font-semibold shadow-xs cursor-pointer" id="btn-laporan-potong-tabungan">
+        <i class="fa-solid fa-piggy-bank mr-1.5 text-[#0F4C81]"></i> Laporan Potong Tabungan
+      </button>
+      <button type="button" onclick="openModalAturTarif()" class="btn btn-secondary text-xs sm:text-sm font-semibold shadow-xs cursor-pointer" id="btn-atur-tarif-iuran">
+        <i class="fa-solid fa-sliders mr-1.5 text-indigo-600"></i> Atur Tarif Bulan Ini
+      </button>
+      <button type="button" id="btn-posting-kas" onclick="openModalPostingKas()" class="btn btn-primary text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">
+        <i class="fa-solid fa-receipt mr-1.5"></i> Posting ke Buku Kas
+      </button>
+    </div>
+  </div>
+
+  <!-- ── 2. ACTION & FILTER TOOLBAR (Area Tersendiri di Bawah Header) ── -->
+  <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <div class="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200 shadow-xs">
+        <label class="text-xs font-bold text-gray-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar text-teal-600"></i> Periode Iuran:
+        </label>
+        <select id="iuran-filter-bulan" class="form-input text-xs w-32 font-semibold bg-white border border-gray-200 rounded-lg py-1 px-2 focus:outline-none" onchange="onChangeBulanTahunIuran()">
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+        <select id="iuran-filter-tahun" class="form-input text-xs w-24 font-bold bg-white border border-gray-200 rounded-lg py-1 px-2 focus:outline-none" onchange="onChangeBulanTahunIuran()">
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+          <option value="2030">2030</option>
+        </select>
+        <button type="button" onclick="onChangeBulanTahunIuran()" class="btn btn-secondary text-xs font-semibold px-2.5 py-1 bg-teal-50 text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-100 transition cursor-pointer">
+          <i class="fa fa-filter mr-1 text-teal-600"></i> Tampilkan
+        </button>
+      </div>
+      <button type="button" onclick="loadIuranPeriode(_currentPeriode)" class="px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl border border-gray-200 cursor-pointer flex items-center gap-1.5 transition">
+        <i class="fa fa-sync text-teal-600"></i> Refresh Data
+      </button>
+    </div>
+  </div>
+
+  <!-- ── 3. STATISTIK RINGKAS IURAN (Gradient Card Modern Serupa Tabungan & Arisan) ── -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
+    <!-- Total KK Wajib -->
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total KK Wajib</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-total-kk">0</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Seluruh KK Aktif</p>
+      </div>
+      <i class="fa fa-users text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Total Lunas -->
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Lunas Penuh</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-total-lunas">0</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">KK Lunas 4 Pos</p>
+      </div>
+      <i class="fa fa-circle-check text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Total Menunggak -->
+    <div class="bg-gradient-to-br from-rose-600 to-red-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-rose-100 uppercase tracking-wider">Menunggak</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-total-tunggakan">0</h3>
+        <p class="text-[10px] text-rose-200 mt-0.5">Ada Sisa Pos</p>
+      </div>
+      <i class="fa fa-triangle-exclamation text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Bebas Iuran / Dispensasi -->
+    <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-indigo-100 uppercase tracking-wider">Bebas Iuran</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-total-dispensasi">0</h3>
+        <p class="text-[10px] text-indigo-200 mt-0.5">Dispensasi Khusus</p>
+      </div>
+      <i class="fa fa-shield-heart text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Total Tagihan -->
+    <div class="bg-gradient-to-br from-teal-600 to-cyan-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-teal-100 uppercase tracking-wider">Total Tagihan</p>
+        <h3 class="text-lg sm:text-xl font-black text-white mt-1" id="stat-total-tagihan">Rp 0</h3>
+        <p class="text-[10px] text-teal-200 mt-0.5">Alokasi 4 Pos Kas</p>
+      </div>
+      <i class="fa fa-file-invoice-dollar text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+
+    <!-- Total Terbayar -->
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Total Terbayar</p>
+        <h3 class="text-lg sm:text-xl font-black text-white mt-1" id="stat-total-terbayar">Rp 0</h3>
+        <p class="text-[10px] text-amber-200 mt-0.5">Kas RT Terkumpul</p>
+      </div>
+      <i class="fa fa-wallet text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- ── 4. ALERT STATUS POSTING & PANDUAN PENGUNCIAN ── -->
+  <div id="alert-posting-info" class="p-4 rounded-2xl border flex items-center justify-between gap-3 text-sm bg-amber-50 border-amber-200 text-amber-800 mb-6 shadow-xs">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-circle-info text-amber-600 text-lg"></i>
+      <div>
+        <span class="font-bold">Periode Belum Diposting:</span>
+        <span class="text-amber-700"> Besar tarif dan entri iuran masih dapat disesuaikan. Setelah selesai pencatatan bulan ini, klik <strong>"Posting ke Buku Kas"</strong> untuk mengunci dan membukukan pemasukan kas secara otomatis.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 5. TABEL UTAMA: DAFTAR TAGIHAN IURAN WARGA ── -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+    <!-- Header Tabel & Filter Pencarian -->
+    <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gray-50/50">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-money-check-dollar text-teal-600"></i>
+        <h2 class="text-sm sm:text-base font-bold text-gray-800">Daftar Tagihan Iuran Warga</h2>
+        <span id="label-periode-tabel" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white border border-gray-200 text-gray-700"></span>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <!-- Filter Status -->
+        <select id="filter-status-iuran" onchange="filterTabelIuran()"
+                class="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-400 text-gray-700 bg-white">
+          <option value="Semua">Semua Status</option>
+          <option value="Lunas">Lunas</option>
+          <option value="Tunggakan">Tunggakan</option>
+          <option value="Dispensasi">Bebas Iuran (Dispensasi)</option>
+        </select>
+
+        <!-- Cari Nama / No Rumah -->
+        <div class="relative flex-1 sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-iuran-warga" onkeyup="filterTabelIuran()"
+                 placeholder="Cari Nama / No. Rumah..."
+                 class="w-full text-xs pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 bg-white">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Data -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-gray-50/80 text-[11px] font-bold text-gray-600 uppercase tracking-wider border-b border-gray-100">
+          <tr>
+            <th class="py-3 px-4">Nama KK / No. Rumah</th>
+            <th class="py-3 px-3">Periode</th>
+            <th class="py-3 px-3 text-right">Tarif 4 Pos</th>
+            <th class="py-3 px-3 text-right">Terbayar</th>
+            <th class="py-3 px-3">Tgl Bayar</th>
+            <th class="py-3 px-3">Status Pembayaran</th>
+            <th class="py-3 px-3">Status Posting</th>
+            <th class="py-3 px-4 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-iuran" class="divide-y divide-gray-100 text-xs">
+          <tr>
+            <td colspan="8" class="text-center py-12 text-gray-400">
+              <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-teal-600 block"></i>
+              Memuat data iuran warga...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer Keterangan -->
+    <div class="p-3 bg-gray-50/50 border-t border-gray-100 flex flex-wrap items-center justify-between text-[11px] text-gray-500 gap-2">
+      <div class="flex items-center gap-3">
+        <span><i class="fa-solid fa-circle text-emerald-500 text-[8px] mr-1"></i> Lunas</span>
+        <span><i class="fa-solid fa-circle text-rose-500 text-[8px] mr-1"></i> Tunggakan (Rincian per pos tertera)</span>
+        <span><i class="fa-solid fa-circle text-blue-500 text-[8px] mr-1"></i> Bebas Iuran / Dispensasi</span>
+      </div>
+      <div>
+        <span class="text-gray-400"><i class="fa-solid fa-lock text-[10px] mr-1"></i> Tombol edit tarif terkunci otomatis jika status sudah Diposting</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 1: ATUR BESAR TARIF BULANAN & TARIF KHUSUS WARGA
+       ══════════════════════════════════════════════════════════════════ -->
+  <div id="modal-atur-tarif" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 hidden">
+    <div class="modal-box bg-white rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="modal-header flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-gray-800">Pengaturan Besar Tarif Iuran Bulanan</h3>
+          <p id="label-periode-tarif" class="text-xs text-gray-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('modal-atur-tarif')" class="text-gray-400 hover:text-gray-600 text-lg cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body overflow-y-auto flex-1">
+
+      <!-- Notice Default Bulan Lalu -->
+      <div id="notice-default-tarif" class="p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-xs text-indigo-800 flex items-start gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-sm mt-0.5 text-indigo-600"></i>
+        <div>
+          <span class="font-bold">Form Otomatis:</span> Form entri diisi default sesuai kesepakatan tarif iuran bulan lalu. Anda dapat menyesuaikannya untuk bulan ini jika ada perubahan.
+        </div>
+      </div>
+
+      <form id="form-atur-tarif" onsubmit="savePengaturanTarif(event)" class="space-y-4">
+        <!-- 4 Pos Kas -->
+        <div>
+          <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">1. Tarif Standar 4 Pos Kas (Untuk Seluruh Warga)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Kas RT (Utama) <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3 top-2 text-xs text-gray-400 font-semibold">Rp</span>
+                <input type="number" id="tarif-pos-rt" required min="0" oninput="hitungTotalTarifModal()"
+                       class="w-full text-sm font-semibold pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Kas Sosial <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3 top-2 text-xs text-gray-400 font-semibold">Rp</span>
+                <input type="number" id="tarif-pos-sosial" required min="0" oninput="hitungTotalTarifModal()"
+                       class="w-full text-sm font-semibold pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Kas 17-an (Agustusan) <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3 top-2 text-xs text-gray-400 font-semibold">Rp</span>
+                <input type="number" id="tarif-pos-17an" required min="0" oninput="hitungTotalTarifModal()"
+                       class="w-full text-sm font-semibold pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Kas Lain-lain <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3 top-2 text-xs text-gray-400 font-semibold">Rp</span>
+                <input type="number" id="tarif-pos-lain" required min="0" oninput="hitungTotalTarifModal()"
+                       class="w-full text-sm font-semibold pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-400">
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Ringkasan Tarif Standar -->
+          <div class="mt-2.5 p-2.5 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between text-xs">
+            <span class="font-semibold text-gray-600">Total Tarif Standar per KK:</span>
+            <span id="label-total-tarif-standar" class="text-sm font-bold text-teal-700">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Bagian Tarif Khusus per Warga -->
+        <div class="border-t pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider">2. Tarif Khusus untuk Warga Tertentu</h4>
+              <p class="text-[11px] text-gray-500">Dapat ditentukan berbeda tiap bulannya bagi warga lansia, kontrakan, dsb.</p>
+            </div>
+            <button type="button" onclick="tambahBarisTarifKhusus()"
+                    class="text-xs font-semibold px-2.5 py-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg border border-indigo-200 cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Warga Khusus
+            </button>
+          </div>
+
+          <div id="container-tarif-khusus" class="space-y-2 max-h-48 overflow-y-auto">
+            <!-- Dinamis via JS -->
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Simpan -->
+        <div class="modal-footer flex items-center justify-end gap-2 mt-4 -mx-6 -mb-5">
+          <button type="button" onclick="closeModal('modal-atur-tarif')"
+                  class="btn btn-secondary px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-tarif"
+                  class="btn btn-primary px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-save mr-1"></i> Simpan & Terapkan Tarif Bulan Ini
+          </button>
+        </div>
+      </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 1B: POP-UP CARI WARGA (KEPALA KELUARGA) UNTUK TARIF KHUSUS
+       ══════════════════════════════════════════════════════════════════ -->
+  <div id="modal-cari-kk-tarif" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs hidden">
+    <div class="modal-box bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa-solid fa-users text-teal-600"></i> Pilih Kepala Keluarga (Tarif Khusus)
+          </h3>
+          <p class="text-[11px] text-gray-500">Pilih Kepala Keluarga yang akan diberikan pengaturan tarif khusus</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-kk-tarif')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 shrink-0">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-gray-400"></i>
+          <input type="text" id="cari-kk-tarif-input" oninput="filterCariKKTarif()"
+                 placeholder="Ketik nama kepala keluarga, no rumah, atau No KK..."
+                 class="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 divide-y divide-gray-100" id="list-cari-kk-tarif-container">
+        <!-- Render dinamis daftar Kepala Keluarga -->
+      </div>
+
+      <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-end shrink-0">
+        <button type="button" onclick="closeModal('modal-cari-kk-tarif')"
+                class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 2: BAYAR TUNGGAKAN IURAN
+       - Menampilkan rincian pos yang tertunggak
+       - Maksimal pembayaran sesuai tunggakan
+       - Otomatis masuk/diposting ke Arus Kas
+       ══════════════════════════════════════════════════════════════════ -->
+  <div id="modal-bayar-tunggakan" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs hidden overflow-y-auto">
+    <div class="modal-box bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto border border-gray-100">
+      
+      <!-- Modal Header (Fixed at top) -->
+      <div class="modal-header flex items-center justify-between border-b px-5 sm:px-6 py-3.5 shrink-0 bg-white">
+        <div>
+          <h3 class="text-base font-bold text-gray-800" id="judul-modal-bayar-tunggakan">Pembayaran Tunggakan Iuran</h3>
+          <p id="label-tunggakan-kk" class="text-xs text-gray-500"></p>
+        </div>
+        <button onclick="closeModal('modal-bayar-tunggakan')" class="text-gray-400 hover:text-gray-600 text-lg cursor-pointer p-1 rounded-lg hover:bg-gray-100 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-3.5">
+        <!-- Info Alert Otomatis Posting -->
+        <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-[11px] text-emerald-800 flex items-start gap-2">
+          <i class="fa-solid fa-bolt text-emerald-600 text-sm mt-0.5"></i>
+          <div>
+            <span class="font-bold">Posting Otomatis ke Kas:</span> Pembayaran tunggakan ini akan langsung dibukukan ke arus kas pada pos masing-masing dengan rincian pembayaran tunggakan a.n. Kepala Keluarga bersangkutan.
+          </div>
+        </div>
+
+        <form id="form-bayar-tunggakan" onsubmit="submitBayarTunggakan(event)" class="space-y-3.5">
+          <input type="hidden" id="tunggakan-id-iuran">
+          <input type="hidden" id="tunggakan-mode-semua" value="false">
+
+          <!-- Baris Periode & Tanggal Bayar -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Periode Tunggakan</label>
+              <input type="text" id="tunggakan-periode" readonly
+                     class="w-full text-xs font-bold bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-gray-700 cursor-not-allowed">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Bayar <span class="text-red-500">*</span></label>
+              <input type="date" id="tunggakan-tgl-bayar" required
+                     class="w-full text-xs font-semibold border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-400">
+            </div>
+          </div>
+
+          <!-- POS-POS YANG TERTUNGGAK -->
+          <div class="border rounded-xl p-3 bg-gray-50 space-y-3">
+            <div class="flex items-center justify-between border-b pb-1.5">
+              <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Rincian Pos Tertunggak</span>
+              <span class="text-[10px] text-gray-500">Maksimal bayar = Sisa Tunggakan</span>
+            </div>
+
+            <div id="container-pos-tertunggak" class="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+              <!-- Diisi secara dinamis via JS -->
+            </div>
+
+            <div class="pt-2 border-t flex items-center justify-between text-xs">
+              <span class="font-semibold text-gray-600">Total Yang Dibayarkan Sekarang:</span>
+              <span id="label-total-bayar-tunggakan" class="text-sm font-bold text-teal-700">Rp 0</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Metode Pembayaran</label>
+            <select id="tunggakan-metode-bayar" class="w-full text-xs border border-gray-300 rounded-lg px-3 py-2">
+              <option value="Tunai">Tunai / Cash</option>
+              <option value="Transfer">Transfer Bank / QRIS</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer (Fixed at bottom) -->
+      <div class="flex items-center justify-end gap-2 px-5 sm:px-6 py-3 bg-gray-50 border-t shrink-0">
+        <button type="button" onclick="closeModal('modal-bayar-tunggakan')"
+                class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="submit" form="form-bayar-tunggakan" id="btn-submit-tunggakan"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-check mr-1"></i> Simpan & Posting ke Arus Kas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 3: BAYAR IURAN BULANAN (SEBELUM DIPOSTING)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div id="modal-bayar-iuran" class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto border border-gray-100">
+      
+      <!-- Modal Header (Fixed at top) -->
+      <div class="flex items-center justify-between border-b px-5 sm:px-6 py-3.5 shrink-0 bg-white">
+        <div>
+          <h3 class="text-base font-bold text-gray-800" id="judul-modal-bayar">Catat Pembayaran Iuran Bulan Berjalan</h3>
+          <p id="label-bayar-iuran-kk" class="text-xs text-gray-500"></p>
+          <input type="hidden" id="bayar-display-nama-kk">
+        </div>
+        <button onclick="closeModal('modal-bayar-iuran')" class="text-gray-400 hover:text-gray-600 text-lg cursor-pointer p-1 rounded-lg hover:bg-gray-100 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-3.5">
+        <form id="form-bayar-iuran" onsubmit="submitBayarIuran(event)" class="space-y-3.5">
+          <input type="hidden" id="bayar-id-iuran">
+          <input type="hidden" id="bayar-id-kk">
+
+          <!-- Section Pilih KK (jika dipanggil tanpa ID KK) -->
+          <div id="section-pilih-kk" class="hidden space-y-1">
+            <label class="block text-xs font-semibold text-gray-700">Pilih Kepala Keluarga</label>
+            <input type="text" id="input-cari-kk-modal" placeholder="Ketik nama atau No KK..." class="form-input text-xs w-full">
+            <div id="list-cari-kk-container" class="max-h-36 overflow-y-auto border rounded-lg divide-y text-xs hidden"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Bayar <span class="text-red-500">*</span></label>
+              <input type="date" id="bayar-tgl" required
+                     class="w-full text-xs font-semibold border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-400">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Metode Bayar</label>
+              <select id="bayar-metode" class="w-full text-xs border border-gray-300 rounded-lg px-3 py-2" onchange="if(typeof cekMetodeBayarIuran==='function')cekMetodeBayarIuran(this.value)">
+                <option value="Tunai">Tunai / Cash</option>
+                <option value="Transfer">Transfer Bank / QRIS</option>
+                <option value="Potong Saldo Tabungan">Potong Saldo Tabungan</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Box Saldo Tabungan KK (jika metode potong tabungan) -->
+          <div id="box-saldo-tabungan-kk" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs space-y-1">
+            <div class="flex justify-between items-center">
+              <span class="font-semibold text-blue-800">Saldo Tabungan KK:</span>
+              <span id="label-saldo-tabungan-kk" class="font-bold text-blue-900">Rp 0</span>
+            </div>
+            <span id="badge-tabungan-status" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800"></span>
+            <div id="alert-saldo-kurang" class="hidden text-rose-600 font-bold text-[11px] pt-1">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> Saldo tabungan tidak mencukupi untuk pembayaran ini!
+            </div>
+          </div>
+
+          <div class="border rounded-xl p-3 bg-gray-50 space-y-2.5">
+            <div class="flex items-center justify-between border-b pb-1.5">
+              <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Rincian Pembayaran 4 Pos</span>
+              <button type="button" onclick="isiSemuaLunasModalBayar()"
+                      class="text-[11px] font-semibold text-teal-600 hover:text-teal-700 underline cursor-pointer">
+                Bayar Lunas Semua
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-0.5">Kas RT (Tarif: <span id="label-tarif-pos-rt">Rp 0</span>)</label>
+                <input type="number" id="bayar-pos-rt" min="0" oninput="hitungTotalModalBayar()"
+                       class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-semibold text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-0.5">Sosial (Tarif: <span id="label-tarif-pos-sosial">Rp 0</span>)</label>
+                <input type="number" id="bayar-pos-sosial" min="0" oninput="hitungTotalModalBayar()"
+                       class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-semibold text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-0.5">17-an (Tarif: <span id="label-tarif-pos-17an">Rp 0</span>)</label>
+                <input type="number" id="bayar-pos-17an" min="0" oninput="hitungTotalModalBayar()"
+                       class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-semibold text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-0.5">Lain-lain (Tarif: <span id="label-tarif-pos-lain">Rp 0</span>)</label>
+                <input type="number" id="bayar-pos-lain" min="0" oninput="hitungTotalModalBayar()"
+                       class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 font-semibold text-xs">
+              </div>
+            </div>
+
+            <div class="pt-2 border-t flex items-center justify-between text-xs">
+              <span class="font-semibold text-gray-600">Total Dibayarkan:</span>
+              <span id="label-total-modal-bayar" class="text-sm font-bold text-teal-700">Rp 0</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Catatan / Keterangan</label>
+            <input type="text" id="bayar-keterangan" placeholder="Catatan tambahan (opsional)"
+                   class="w-full text-xs border border-gray-300 rounded-lg px-3 py-1.5">
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer (Fixed at bottom) -->
+      <div class="flex items-center justify-end gap-2 px-5 sm:px-6 py-3 bg-gray-50 border-t shrink-0">
+        <button type="button" onclick="closeModal('modal-bayar-iuran')"
+                class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="submit" form="form-bayar-iuran" id="btn-submit-bayar-iuran"
+                class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-save mr-1"></i> Simpan Pembayaran
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 4: POSTING MANUAL KE ARUS KAS & PENGUNCIAN
+       ══════════════════════════════════════════════════════════════════ -->
+  <div id="modal-posting-kas" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 hidden">
+    <div class="modal-box bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 overflow-hidden">
+      <div class="modal-header -mx-6 -mt-6 mb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700">
+            <i class="fa-solid fa-cash-register"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-gray-800">Posting Iuran ke Buku Kas</h3>
+            <p id="label-posting-periode" class="text-xs text-gray-500"></p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-posting-kas')" class="text-gray-400 hover:text-gray-600 text-lg cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-1">
+        <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Perhatian Penting:</p>
+        <p>Proses ini akan membukukan seluruh pembayaran iuran yang telah terkumpul bulan ini ke 4 sub-kas (Utama, Sosial, 17-an, Lain). Setelah diposting, <strong>tarif dan pembayaran reguler bulan ini akan TERKUNCI</strong>.</p>
+      </div>
+
+      <!-- Ringkasan Rincian Kas yang Akan Masuk -->
+      <div class="border rounded-xl p-3.5 bg-gray-50 space-y-2 text-xs">
+        <p class="font-bold text-gray-700 uppercase tracking-wider text-[11px]">Rincian Kas Masuk yang Akan Dibukukan:</p>
+        <div class="flex justify-between py-1 border-b border-gray-200">
+          <span class="text-gray-600">Sub-Kas RT (Utama):</span>
+          <span id="post-sum-rt" class="font-bold text-gray-800">Rp 0</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-gray-200">
+          <span class="text-gray-600">Sub-Kas Sosial:</span>
+          <span id="post-sum-sosial" class="font-bold text-gray-800">Rp 0</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-gray-200">
+          <span class="text-gray-600">Sub-Kas 17-an:</span>
+          <span id="post-sum-17an" class="font-bold text-gray-800">Rp 0</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-gray-200">
+          <span class="text-gray-600">Sub-Kas Lain-lain:</span>
+          <span id="post-sum-lain" class="font-bold text-gray-800">Rp 0</span>
+        </div>
+        <div class="flex justify-between pt-1 text-sm">
+          <span class="font-bold text-gray-800">Total Arus Kas Masuk:</span>
+          <span id="post-sum-total" class="font-bold text-teal-700">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="closeModal('modal-posting-kas')"
+                class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer">
+          Batal
+        </button>
+        <button type="button" id="btn-eksekusi-posting" onclick="eksekusiPostingKas()"
+                class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-check-double mr-1"></i> Ya, Posting & Kunci Periode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 5: RIWAYAT IURAN & DAFTAR TUNGGAKAN KK (LENGKAP DENGAN TAB)
+       ══════════════════════════════════════════════════════════════════ -->
+  <style>
+    @media (min-width: 768px) {
+      .riwayat-desktop-view { display: block !important; }
+      .riwayat-mobile-view { display: none !important; }
+    }
+    @media (max-width: 767px) {
+      .riwayat-desktop-view { display: none !important; }
+      .riwayat-mobile-view { display: block !important; }
+    }
+  </style>
+
+  <div id="modal-riwayat-iuran" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs hidden">
+    <div class="modal-box bg-white w-full max-w-5xl max-h-[92vh] sm:h-[88vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Modal Header (Fixed / Shrink-0) -->
+      <div class="modal-header px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa-solid fa-book text-teal-600"></i> Riwayat Iuran & Tunggakan Warga
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5" id="label-riwayat-kk">Kepala Keluarga: -</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="text-right">
+            <span class="text-[9px] sm:text-[10px] text-gray-500 uppercase tracking-wider block font-semibold">Sisa Tunggakan</span>
+            <span class="text-sm sm:text-lg font-bold text-rose-600" id="riwayat-header-total-sisa">Rp 0</span>
+          </div>
+          <button type="button" onclick="closeModal('modal-riwayat-iuran')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1.5 rounded-lg hover:bg-gray-200 transition">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Modal Body (Flex-1 Overflow-Y-Auto) -->
+      <div class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3" style="-webkit-overflow-scrolling: touch;">
+        
+        <!-- Section Daftar Tunggakan Iuran Warga (Bulan, Nominal & Pos) -->
+        <div id="section-daftar-tunggakan" class="rounded-xl border p-3"></div>
+
+        <!-- Filter Bar Modal Riwayat -->
+        <div class="bg-gray-50/80 p-3 rounded-xl border border-gray-200 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold text-gray-700 flex items-center gap-1">
+              <i class="fa-solid fa-filter text-teal-600"></i> Filter:
+            </span>
+            <div class="flex items-center gap-1">
+              <label class="text-[11px] text-gray-500">Bulan:</label>
+              <select id="riwayat-filter-bulan-awal" class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white font-medium">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+              <span class="text-xs text-gray-400">s/d</span>
+              <select id="riwayat-filter-bulan-akhir" class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white font-medium">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12" selected>Desember</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <label class="text-[11px] text-gray-500">Tahun:</label>
+              <select id="riwayat-filter-tahun" class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white font-bold" onchange="filterRiwayatTransaksiClient()"></select>
+            </div>
+
+            <button type="button" onclick="filterRiwayatTransaksiClient()" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-magnifying-glass mr-1"></i> Terapkan
+            </button>
+            <button type="button" onclick="resetFilterRiwayatIuran()" class="px-2.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs font-semibold transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+
+          <!-- 3 Mini Stat Cards -->
+          <div class="flex items-center gap-2 text-xs">
+            <div class="px-2.5 py-1 bg-white border border-gray-200 rounded-lg">
+              <span class="text-[10px] text-gray-400 block">Total Tagihan</span>
+              <span id="riwayat-stat-tagihan" class="font-bold text-gray-800">Rp 0</span>
+            </div>
+            <div class="px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg">
+              <span class="text-[10px] text-emerald-600 block">Total Terbayar</span>
+              <span id="riwayat-stat-bayar" class="font-bold text-emerald-800">Rp 0</span>
+            </div>
+            <div class="px-2.5 py-1 bg-rose-50 border border-rose-200 rounded-lg">
+              <span class="text-[10px] text-rose-600 block">Sisa Tunggakan</span>
+              <span id="riwayat-stat-sisa" class="font-bold text-rose-700">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab Bar Modal Riwayat -->
+        <div class="sub-tab-bar">
+          <button type="button" id="tab-btn-rekap-tagihan" onclick="switchRiwayatTab('tagihan')" class="sub-tab-btn active text-xs font-semibold flex-1 py-1.5 px-3 rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Rekap Status Tagihan Bulanan</span>
+          </button>
+          <button type="button" id="tab-btn-log-transaksi" onclick="switchRiwayatTab('transaksi')" class="sub-tab-btn text-xs font-semibold flex-1 py-1.5 px-3 rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Log Transaksi Pembayaran (Diposting)</span>
+            <span id="count-transaksi-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/80 text-[#0F4C81]">0</span>
+          </button>
+        </div>
+
+        <!-- ── TAB 1: REKAP STATUS TAGIHAN 12 BULAN ── -->
+        <div id="tab-content-tagihan" class="space-y-3">
+          <!-- Desktop Table View -->
+          <div class="riwayat-desktop-view overflow-x-auto border border-gray-200 rounded-xl bg-white shadow-xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 text-[11px] font-bold text-gray-600 uppercase border-b border-gray-200">
+                <tr>
+                  <th class="py-2.5 px-3">Bulan Periode</th>
+                  <th class="py-2.5 px-3 text-right">Tarif</th>
+                  <th class="py-2.5 px-3 text-right">Dibayar</th>
+                  <th class="py-2.5 px-3 text-right">Sisa</th>
+                  <th class="py-2.5 px-3">Rincian Pos Tertunggak</th>
+                  <th class="py-2.5 px-3 text-center">Status</th>
+                  <th class="py-2.5 px-3">Tgl Bayar</th>
+                  <th class="py-2.5 px-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-riwayat-kk" class="divide-y divide-gray-100">
+                <tr><td colspan="8" class="text-center py-6 text-gray-400">Memuat status tagihan...</td></tr>
+              </tbody>
+              <tfoot class="bg-gray-50/80 font-bold border-t border-gray-200 text-xs">
+                <tr>
+                  <td class="py-2.5 px-3 text-gray-700">TOTAL:</td>
+                  <td class="py-2.5 px-3 text-right text-gray-800" id="riwayat-footer-total-tagihan">Rp 0</td>
+                  <td class="py-2.5 px-3 text-right text-teal-700" id="riwayat-footer-total-bayar">Rp 0</td>
+                  <td class="py-2.5 px-3 text-right text-rose-600" id="riwayat-footer-total-sisa">Rp 0</td>
+                  <td colspan="4"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Mobile Cards View -->
+          <div class="riwayat-mobile-view space-y-2.5" id="mobile-cards-riwayat-kk">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- ── TAB 2: LOG TRANSAKSI PEMBAYARAN DIPOSTING ── -->
+        <div id="tab-content-transaksi" class="space-y-3 hidden">
+          <!-- Desktop Table View -->
+          <div class="riwayat-desktop-view overflow-x-auto border border-gray-200 rounded-xl bg-white shadow-xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 text-[11px] font-bold text-gray-600 uppercase border-b border-gray-200">
+                <tr>
+                  <th class="py-2.5 px-2 text-center w-10">No</th>
+                  <th class="py-2.5 px-3">Tanggal</th>
+                  <th class="py-2.5 px-3">Periode</th>
+                  <th class="py-2.5 px-3">Metode</th>
+                  <th class="py-2.5 px-3 text-right">Kas RT</th>
+                  <th class="py-2.5 px-3 text-right">Sosial</th>
+                  <th class="py-2.5 px-3 text-right">17-an</th>
+                  <th class="py-2.5 px-3 text-right">Lain</th>
+                  <th class="py-2.5 px-3 text-right">Total Bayar</th>
+                  <th class="py-2.5 px-3 text-center">Status</th>
+                  <th class="py-2.5 px-3">Petugas</th>
+                  <th class="py-2.5 px-2 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-log-transaksi-iuran" class="divide-y divide-gray-100">
+                <tr><td colspan="12" class="text-center py-6 text-gray-400">Memuat log transaksi...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards View -->
+          <div class="riwayat-mobile-view space-y-2.5" id="mobile-cards-log-transaksi">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer (Fixed / Shrink-0) -->
+      <div class="px-4 sm:px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end shrink-0">
+        <button type="button" onclick="closeModal('modal-riwayat-iuran')" class="px-5 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs">
+          Tutup Riwayat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MODAL 6: LAPORAN POTONG TABUNGAN
+       ══════════════════════════════════════════════════════════════════ -->
+  <div id="modal-laporan-potong-tabungan" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs hidden">
+    <div class="modal-box bg-white w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="modal-header px-5 py-3.5 border-b border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-100 text-teal-700 font-bold">
+            <i class="fa-solid fa-piggy-bank"></i>
+          </span>
+          <div>
+            <h3 class="font-bold text-gray-800 text-sm sm:text-base">Laporan Pembayaran Iuran via Potong Saldo Tabungan</h3>
+            <p class="text-xs text-gray-500 mt-0.5" id="label-periode-potong-tabungan">Periode -</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-laporan-potong-tabungan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1.5 rounded-lg hover:bg-gray-200 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- 6 Mini Stats Rekap Potong Tabungan -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+          <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-center">
+            <span class="text-[10px] text-gray-500 block font-semibold uppercase">Total KK</span>
+            <span id="stat-pt-total-kk" class="font-black text-gray-800 text-sm block mt-0.5">0 KK</span>
+          </div>
+          <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-center">
+            <span class="text-[10px] text-gray-500 block font-semibold uppercase">Pos Kas RT</span>
+            <span id="stat-pt-total-rt" class="font-bold text-teal-700 text-xs block mt-0.5">Rp 0</span>
+          </div>
+          <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-center">
+            <span class="text-[10px] text-gray-500 block font-semibold uppercase">Pos Sosial</span>
+            <span id="stat-pt-total-sosial" class="font-bold text-teal-700 text-xs block mt-0.5">Rp 0</span>
+          </div>
+          <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-center">
+            <span class="text-[10px] text-gray-500 block font-semibold uppercase">Pos 17-an</span>
+            <span id="stat-pt-total-17an" class="font-bold text-teal-700 text-xs block mt-0.5">Rp 0</span>
+          </div>
+          <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-center">
+            <span class="text-[10px] text-gray-500 block font-semibold uppercase">Pos Lain</span>
+            <span id="stat-pt-total-lain" class="font-bold text-teal-700 text-xs block mt-0.5">Rp 0</span>
+          </div>
+          <div class="p-2.5 bg-teal-50 rounded-xl border border-teal-200 text-center">
+            <span class="text-[10px] text-teal-700 block font-bold uppercase">Grand Total</span>
+            <span id="stat-pt-grand-total" class="font-black text-teal-800 text-sm block mt-0.5">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Tabel Rekap -->
+        <div class="overflow-x-auto border border-gray-200 rounded-xl bg-white">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-gray-50 text-[11px] font-bold text-gray-600 uppercase border-b border-gray-200">
+              <tr>
+                <th class="py-2.5 px-3 text-center w-10">No</th>
+                <th class="py-2.5 px-3">Nama KK / No. Rumah</th>
+                <th class="py-2.5 px-3 text-center">Tgl Bayar</th>
+                <th class="py-2.5 px-3 text-right">Kas RT</th>
+                <th class="py-2.5 px-3 text-right">Sosial</th>
+                <th class="py-2.5 px-3 text-right">17-an</th>
+                <th class="py-2.5 px-3 text-right">Lain</th>
+                <th class="py-2.5 px-3 text-right">Total Potong</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-laporan-potong-tabungan" class="divide-y divide-gray-100">
+              <tr><td colspan="8" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
+        <button type="button" id="btn-unduh-pdf-potong-tabungan" onclick="eksporPDFLaporanPotongTabungan()" class="btn btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-file-pdf text-rose-600"></i> Cetak / Unduh PDF
+        </button>
+        <button type="button" onclick="closeModal('modal-laporan-potong-tabungan')" class="px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     INISIALISASI HALAMAN
+     ══════════════════════════════════════════════════════════════════ -->
+<script>
+if (typeof initIuranPage === "function") {
+  initIuranPage();
+} else if (typeof initHalamanIuran === "function") {
+  initHalamanIuran();
+}
+</script>

@@ -1,0 +1,552 @@
+﻿<div id="page-surat" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 no-print">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Layanan & Generator Surat RT</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Pembuatan surat pengantar, domisili, usaha, dan keterangan resmi warga siap cetak</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="switchTab('tab-btn-surat-buat', 'tab-panel-surat-buat')" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" id="btn-toolbar-buat-surat">
+        <i class="fa fa-file-signature"></i> <span id="label-toolbar-buat-surat">Buat Surat Baru</span>
+      </button>
+      <button onclick="openModalKelolaJenisSurat()" class="btn btn-secondary text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-kelola-jenis-surat">
+        <i class="fa fa-sliders text-indigo-600"></i> Kelola Jenis Surat
+      </button>
+      <button onclick="exportLogSuratPDF()" class="btn btn-secondary text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-export-surat-pdf" title="Ekspor rekapitulasi arsip log surat ke format PDF">
+        <i class="fa fa-file-pdf text-rose-600"></i> Ekspor PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Sub-tab Bar -->
+  <div class="sub-tab-bar no-print">
+    <button id="tab-btn-surat-log" onclick="switchTab('tab-btn-surat-log', 'tab-panel-surat-log')" class="sub-tab-btn active">
+      <i class="fa fa-archive mr-1"></i> Log Surat Diterbitkan
+    </button>
+    <button id="tab-btn-surat-buat" onclick="switchTab('tab-btn-surat-buat', 'tab-panel-surat-buat')" class="sub-tab-btn">
+      <i class="fa fa-pen-fancy mr-1"></i> <span id="label-subtab-buat-surat">Formulir & Cetak Surat</span>
+    </button>
+  </div>
+
+  <!-- PANEL 1: Log Surat Diterbitkan -->
+  <div id="tab-panel-surat-log" data-tab-panel class="no-print">
+    <!-- Statistik Ringkasan Surat -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+      <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Surat Terbit</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-surat-total">0 Berkas</h3>
+          <p class="text-[10px] text-blue-200 mt-0.5">Arsip seluruh jenis surat</p>
+        </div>
+        <i class="fa fa-file-alt text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Pengantar & Domisili</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-surat-pengantar">0 Berkas</h3>
+          <p class="text-[10px] text-emerald-200 mt-0.5">Administrasi kependudukan</p>
+        </div>
+        <i class="fa fa-envelope-open-text text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+      <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-[11px] font-semibold text-cyan-100 uppercase tracking-wider">Usaha & Keterangan Lain</p>
+          <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-surat-lain">0 Berkas</h3>
+          <p class="text-[10px] text-cyan-200 mt-0.5">Surat usaha & keterangan</p>
+        </div>
+        <i class="fa fa-briefcase text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Jenis Surat</label>
+          <select id="filter-surat-jenis" onchange="filterLogSurat()" class="form-input text-xs">
+            <option value="">Semua Jenis Surat</option>
+            <option value="Domisili">Surat Keterangan Domisili</option>
+            <option value="Pengantar">Surat Pengantar RT</option>
+            <option value="Usaha">Surat Keterangan Usaha</option>
+            <option value="Kelahiran">Surat Keterangan Kelahiran</option>
+            <option value="Kematian">Surat Keterangan Kematian</option>
+            <option value="Tidak Mampu">Surat Keterangan Tidak Mampu</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Bulan Surat</label>
+          <select id="filter-surat-bulan" onchange="filterLogSurat()" class="form-input text-xs">
+            <option value="">Semua Bulan</option>
+            <option value="1">01 - Januari</option>
+            <option value="2">02 - Februari</option>
+            <option value="3">03 - Maret</option>
+            <option value="4">04 - April</option>
+            <option value="5">05 - Mei</option>
+            <option value="6">06 - Juni</option>
+            <option value="7">07 - Juli</option>
+            <option value="8">08 - Agustus</option>
+            <option value="9">09 - September</option>
+            <option value="10">10 - Oktober</option>
+            <option value="11">11 - November</option>
+            <option value="12">12 - Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Tahun Surat</label>
+          <select id="filter-surat-tahun" onchange="filterLogSurat()" class="form-input text-xs">
+            <option value="">Semua Tahun</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Pencarian</label>
+          <div class="relative">
+            <i class="fa fa-search absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+            <input type="text" id="filter-surat-search" oninput="filterLogSurat()" placeholder="Cari nomor, pemohon..." class="form-input pl-9 text-xs">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Reset Filter</label>
+          <button type="button" onclick="resetFilterSuratSemua()" class="btn btn-secondary text-xs w-full py-2 flex items-center justify-center gap-1.5 cursor-pointer bg-gray-50 hover:bg-gray-100 border border-gray-300 text-gray-700 shadow-xs" title="Tampilkan Semua Periode">
+            <i class="fa fa-calendar-check-o text-teal-600"></i> Semua Periode
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-0 overflow-hidden">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomor Surat</th>
+              <th>Jenis Surat</th>
+              <th>Nama Pemohon</th>
+              <th>Keperluan</th>
+              <th>Tanggal</th>
+              <th>Petugas</th>
+              <th>Status</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-surat">
+            <tr><td colspan="8" class="text-center py-10"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: Formulir & Pratinjau Cetak Surat -->
+  <div id="tab-panel-surat-buat" data-tab-panel class="hidden">
+    <!-- Banner Mode Edit Surat (Muncul jika sedang mengedit surat dari log) -->
+    <div id="banner-mode-edit-surat" class="hidden bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl mb-4 flex items-center justify-between gap-3 shadow-xs no-print">
+      <div class="flex items-center gap-2.5">
+        <i class="fa fa-pen-to-square text-amber-600 text-lg"></i>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-xs sm:text-sm">Mode Edit Surat:</span>
+            <span id="label-edit-no-surat" class="font-mono font-semibold text-xs sm:text-sm text-teal-800 bg-white px-2 py-0.5 rounded border border-amber-200"></span>
+          </div>
+          <p class="text-[11px] text-amber-700 mt-0.5">Silakan sesuaikan data pemohon/surat di bawah, lalu klik 'Perbarui & Cetak Surat'.</p>
+        </div>
+      </div>
+      <button type="button" onclick="batalEditSurat()" class="btn btn-sm btn-secondary text-xs bg-white text-gray-700 hover:bg-gray-100 border border-gray-300 cursor-pointer flex items-center gap-1 shadow-xs whitespace-nowrap">
+        <i class="fa fa-times"></i> Batal Edit
+      </button>
+    </div>
+
+    <!-- Form Input (Sembunyi saat dicetak) -->
+    <div class="card mb-6 no-print">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 flex-wrap gap-2">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-file-signature text-teal-600"></i> Formulir Surat Keterangan RT
+          </h3>
+          <p class="text-xs text-gray-500">Isi data pemohon atau pilih langsung dari data warga terdaftar</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="cetakBlangkoKosong()" class="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5 shadow-xs border border-gray-300 text-gray-700 bg-gray-50 hover:bg-gray-100 cursor-pointer" title="Cetak Blangko Surat Kosong bertitik-titik untuk arsip tulis tangan">
+            <i class="fa fa-file-lines text-teal-600"></i> Cetak Blangko Kosong
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris 1: Jenis Surat, Pencarian Warga, Nomor Surat -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3.5">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="form-label mb-0 text-xs font-semibold text-gray-700">Jenis Surat <span class="required text-rose-500">*</span></label>
+            <button type="button" id="btn-kelola-jenis-surat-modal" onclick="openModalKelolaJenisSurat()" class="text-xs text-teal-700 hover:text-teal-900 font-semibold flex items-center gap-1 cursor-pointer bg-teal-50 px-2 py-0.5 rounded border border-teal-200" title="Kelola Jenis Surat">
+              <i class="fa fa-cog text-teal-600"></i> Kelola
+            </button>
+          </div>
+          <select id="form-surat-jenis" onchange="updateTemplateSuratPreview()" class="form-input text-xs sm:text-sm">
+            <option value="Surat Keterangan">Surat Keterangan (Standar)</option>
+            <option value="Pengantar">Surat Pengantar RT</option>
+            <option value="Domisili">Surat Keterangan Domisili</option>
+            <option value="Usaha">Surat Keterangan Usaha</option>
+            <option value="Tidak Mampu">Surat Keterangan Tidak Mampu</option>
+            <option value="Kelahiran">Surat Keterangan Kelahiran</option>
+            <option value="Kematian">Surat Keterangan Kematian</option>
+            <option value="Lainnya">Surat Keterangan Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Pilih Warga Pemohon <span class="required text-rose-500">*</span></label>
+          <div class="flex gap-2">
+            <select id="form-surat-warga" onchange="autoFillSuratFromWarga()" class="form-input flex-1 text-xs sm:text-sm">
+              <option value="">-- Pilih Warga RT --</option>
+            </select>
+            <button type="button" onclick="openModalCariWargaSurat()" class="px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-xl shadow-xs transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer flex-shrink-0" title="Cari Kepala Keluarga atau Anggota Keluarga">
+              <i class="fa fa-search text-teal-600"></i> Cari Warga
+            </button>
+          </div>
+          <p id="form-surat-warga-badge" class="text-[11px] text-teal-700 mt-1 hidden"></p>
+        </div>
+
+        <div id="col-surat-nomor-wrapper">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nomor Surat (Default / Manual)</label>
+          <input type="text" id="form-surat-nomor-manual" oninput="updateTemplateSuratPreview()" placeholder="000/RT.10/{romawi}/{tahun}" class="form-input text-xs sm:text-sm font-mono font-semibold">
+          <p id="info-nomor-surat-warga" class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200 mt-1 hidden">
+            <i class="fa fa-info-circle mr-1"></i> Nomor surat resmi diterbitkan oleh Sekretaris / Ketua RT setelah pengajuan disetujui.
+          </p>
+        </div>
+      </div>
+
+      <!-- Baris 2: Data Pemohon (1. Nama, L/P, 6. NIK/Surat Bukti Diri) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mb-3.5">
+        <div class="md:col-span-5">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">1. Nama Lengkap Pemohon <span class="required text-rose-500">*</span></label>
+          <input type="text" id="form-surat-nama" oninput="updateTemplateSuratPreview()" placeholder="Nama lengkap warga..." class="form-input text-xs sm:text-sm font-semibold text-gray-800">
+        </div>
+        <div class="md:col-span-3">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Jenis Kelamin</label>
+          <select id="form-surat-jk" onchange="updateTemplateSuratPreview()" class="form-input text-xs sm:text-sm">
+            <option value="L">Laki-laki (L)</option>
+            <option value="P">Perempuan (P)</option>
+          </select>
+        </div>
+        <div class="md:col-span-4">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">6. Surat Bukti Diri (KTP. No.)</label>
+          <input type="text" id="form-surat-nik" oninput="updateTemplateSuratPreview()" placeholder="16 digit NIK..." class="form-input text-xs sm:text-sm font-mono">
+        </div>
+      </div>
+
+      <!-- Baris 3: 2. Tempat & Tanggal Lahir, 3. Kewarganegaraan & Agama -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-3.5">
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">2. Tempat Lahir</label>
+          <input type="text" id="form-surat-tempat-lahir" oninput="updateTemplateSuratPreview()" placeholder="Contoh: Magelang" class="form-input text-xs sm:text-sm">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Tanggal Lahir</label>
+          <input type="text" id="form-surat-tgl-lahir" oninput="updateTemplateSuratPreview()" placeholder="Contoh: 15/05/1990" class="form-input text-xs sm:text-sm">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">3. Kewarganegaraan</label>
+          <input type="text" id="form-surat-kewarganegaraan" oninput="updateTemplateSuratPreview()" value="Indonesia" class="form-input text-xs sm:text-sm">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Agama</label>
+          <select id="form-surat-agama" onchange="updateTemplateSuratPreview()" class="form-input text-xs sm:text-sm">
+            <option value="Islam" selected>Islam</option>
+            <option value="Kristen">Kristen</option>
+            <option value="Katolik">Katolik</option>
+            <option value="Hindu">Hindu</option>
+            <option value="Buddha">Buddha</option>
+            <option value="Konghucu">Konghucu</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Baris 4: 4. Pekerjaan & 5. Alamat Tempat Tinggal -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mb-3.5">
+        <div class="md:col-span-4">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">4. Pekerjaan</label>
+          <input type="text" id="form-surat-pekerjaan" oninput="updateTemplateSuratPreview()" placeholder="Pekerjaan pemohon..." class="form-input text-xs sm:text-sm">
+        </div>
+        <div class="md:col-span-8">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">5. Alamat Tempat Tinggal</label>
+          <input type="text" id="form-surat-alamat" oninput="updateTemplateSuratPreview()" placeholder="Alamat rumah / domisili..." class="form-input text-xs sm:text-sm">
+        </div>
+      </div>
+
+      <!-- Baris 5: 7. Keperluan Surat -->
+      <div class="mb-3.5">
+        <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">7. Keperluan Surat <span class="required text-rose-500">*</span></label>
+        <textarea id="form-surat-keperluan" oninput="updateTemplateSuratPreview()" rows="2" placeholder="Tuliskan keperluan surat secara jelas (misal: Persyaratan Permohonan Pembuatan KTP / KK Baru di Kantor Desa Kalinegoro)" class="form-input text-xs sm:text-sm font-medium"></textarea>
+      </div>
+
+      <!-- Baris 6: 8. Berlaku Mulai & Selesai, 9. Keterangan Lain-lain -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 mb-3.5">
+        <div class="sm:col-span-3">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">8. Berlaku Mulai</label>
+          <input type="text" id="form-surat-berlaku-mulai" oninput="updateTemplateSuratPreview()" placeholder="dd/mm/yyyy" class="form-input text-xs sm:text-sm">
+        </div>
+        <div class="sm:col-span-3">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Berlaku s/d</label>
+          <input type="text" id="form-surat-berlaku-sampai" oninput="updateTemplateSuratPreview()" placeholder="Contoh: Selesai Keperluan / dd/mm/yyyy" class="form-input text-xs sm:text-sm">
+        </div>
+        <div class="sm:col-span-6">
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">9. Keterangan Lain-lain</label>
+          <input type="text" id="form-surat-keterangan" oninput="updateTemplateSuratPreview()" value="Warga tersebut di atas benar-benar warga RT. 10/RW. 06 Perumnas Kalinegoro Desa Kalinegoro Kecamatan Mertoyudan Kabupaten Magelang." class="form-input text-xs sm:text-sm">
+        </div>
+      </div>
+
+      <!-- Baris 7: Pengesahan & Tanggal Surat -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2 border-t border-gray-100">
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Tanggal Surat & TTD</label>
+          <input type="text" id="form-surat-tgl-ttd" oninput="updateTemplateSuratPreview()" class="form-input text-xs sm:text-sm">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Ketua RW (TTD Kiri)</label>
+          <input type="text" id="form-surat-nama-ketua-rw" oninput="updateTemplateSuratPreview()" placeholder="Kosongkan jika tanda tangan basah..." class="form-input text-xs sm:text-sm font-medium">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Nama Ketua RT (TTD Kanan)</label>
+          <input type="text" id="form-surat-nama-ketua" oninput="updateTemplateSuratPreview()" class="form-input text-xs sm:text-sm font-medium">
+        </div>
+        <div>
+          <label class="form-label text-xs font-semibold text-gray-700 mb-1 block">Petugas Pencatat Sistem</label>
+          <input type="text" id="form-surat-petugas" class="form-input text-xs sm:text-sm">
+        </div>
+      </div>
+
+      <!-- Tombol Aksi -->
+      <div class="mt-5 flex flex-wrap gap-2.5 justify-end border-t border-gray-100 pt-3.5">
+        <button type="button" onclick="resetFormSurat()" class="btn btn-secondary text-xs px-3.5 py-2 cursor-pointer flex items-center gap-1.5 text-gray-600">
+          <i class="fa fa-rotate-left"></i> Bersihkan Form
+        </button>
+        <button type="button" onclick="updateTemplateSuratPreview()" class="btn btn-secondary text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 shadow-xs">
+          <i class="fa fa-sync"></i> Segarkan Pratinjau
+        </button>
+        <button type="button" onclick="simpanDanCetakSurat()" class="btn btn-primary text-xs px-5 py-2 cursor-pointer flex items-center gap-2 shadow-sm font-semibold" id="btn-cetak-surat">
+          <i class="fa fa-print"></i> Simpan & Cetak Surat
+        </button>
+      </div>
+    </div>
+
+    <!-- AREA PRATINJAU SURAT RESMI (Format Blangko Surat Keterangan RT/RW Kalinegoro) -->
+    <div class="card p-8 sm:p-12 bg-white shadow-lg mx-auto max-w-3xl surat-container border border-gray-200">
+      
+      <!-- Kop Surat Resmi -->
+      <div class="text-center pb-2 mb-3" style="border-bottom: 2.5px solid #000;">
+        <h2 class="uppercase tracking-wider text-black text-center" style="font-size: 14pt; line-height: 1.35; font-weight: bold; margin: 0; font-family: 'Times New Roman', serif;" id="kop-instansi-1">
+          KABUPATEN MAGELANG KECAMATAN MERTOYUDAN
+        </h2>
+        <h2 class="uppercase tracking-wider text-black text-center" style="font-size: 14pt; line-height: 1.35; font-weight: bold; margin: 0; font-family: 'Times New Roman', serif;" id="kop-instansi-2">
+          DESA KALINEGORO RUKUN WARGA 06 (RW.06)
+        </h2>
+      </div>
+
+      <!-- Judul & Nomor Surat -->
+      <div class="text-center mb-5" style="margin-top: 16px; margin-bottom: 20px;">
+        <div style="font-size: 14pt; font-weight: bold; letter-spacing: 2px; text-decoration: underline; text-transform: uppercase; font-family: 'Times New Roman', serif;" id="surat-judul-dokumen">
+          SURAT KETERANGAN
+        </div>
+        <div style="font-size: 12pt; margin-top: 5px; font-weight: normal; font-family: 'Times New Roman', serif;">
+          Nomor : <span id="surat-nomor-dokumen">000/RT.10/XI/2026</span>
+        </div>
+      </div>
+
+      <!-- Kalimat Pembuka -->
+      <p style="font-size: 12pt; line-height: 1.6; margin-bottom: 12px; font-family: 'Times New Roman', serif;" id="surat-kalimat-pembuka">
+        Yang bertanda tangan dibawah ini menerangkan bahwa :
+      </p>
+
+      <!-- 9 Poin Isi Surat Sesuai Format Blangko -->
+      <table style="width: 100%; border-collapse: collapse; font-size: 12pt; line-height: 1.7; margin-bottom: 14px; font-family: 'Times New Roman', serif;">
+        <tbody>
+          <tr>
+            <td style="width: 215px; vertical-align: top; padding: 2px 0;">1. Nama</td>
+            <td style="width: 15px; vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span id="preview-surat-nama" style="font-weight: bold;">................................................................</span>
+                <span id="preview-surat-jk" style="font-weight: bold; margin-left: 8px; white-space: nowrap;">L / P</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">2. Tempat tanggal lahir</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;" id="preview-surat-ttl">
+              ................................................................
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">3. Kewarganegaraan/Agama</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;" id="preview-surat-kewarganegaraan-agama">
+              Indonesia / Islam
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">4. Pekerjaan</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;" id="preview-surat-pekerjaan">
+              ................................................................
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">5. Alamat tempat tinggal</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;" id="preview-surat-alamat">
+              ................................................................
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">6. Surat Bukti Diri</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;">
+              KTP. No. : <span id="preview-surat-nik" style="font-weight: 600;">................................................</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">7. Keperluan</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0; font-weight: 500;" id="preview-surat-keperluan">
+              ................................................................
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">8. Berlaku Mulai</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;" id="preview-surat-berlaku">
+              <span id="preview-surat-berlaku-mulai">...........................</span> s/d <span id="preview-surat-berlaku-sampai">...........................</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding: 2px 0;">9. Keterangan lain-lain</td>
+            <td style="vertical-align: top; padding: 2px 0;">:</td>
+            <td style="vertical-align: top; padding: 2px 0;" id="preview-surat-keterangan">
+              ................................................................
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Kalimat Penutup Sesuai Blangko Asli -->
+      <p style="font-size: 12pt; line-height: 1.6; margin-top: 14px; margin-bottom: 24px; font-family: 'Times New Roman', serif;">
+        Demikian untuk menjadikan maklum bagi yang berkepentingan.
+      </p>
+
+      <!-- Tanda Tangan 2 Kolom (Kiri: Ketua RW, Kanan: Ketua RT) -->
+      <table style="width: 100%; border-collapse: collapse; font-size: 12pt; line-height: 1.4; margin-top: 12px; font-family: 'Times New Roman', serif;">
+        <tbody>
+          <tr>
+            <td style="width: 48%; vertical-align: top; text-align: left; padding-left: 10px;">
+              <div>Mengetahui :</div>
+              <div style="font-weight: 500;" id="preview-rw-jabatan">Ketua RW.06 Desa Kalinegoro</div>
+              <div style="height: 75px;"></div>
+              <div style="min-width: 190px; display: inline-block;">
+                <span id="preview-rw-nama" style="font-weight: 600;">( ........................................ )</span>
+              </div>
+            </td>
+            <td style="width: 52%; vertical-align: top; text-align: left; padding-left: 20px;">
+              <div>Kalinegoro, <span id="preview-kota-tgl">....................................</span></div>
+              <div style="font-weight: 600;" id="preview-rt-jabatan">KETUA RT 10</div>
+              <div style="height: 75px;"></div>
+              <div style="min-width: 190px; display: inline-block;">
+                <span id="preview-nama-ketua" style="font-weight: 600; text-decoration: underline;">........................................</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- Modal Kelola Jenis Surat -->
+  <div id="modal-kelola-jenis-surat" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-envelope-open-text text-teal-600"></i> Kelola Jenis Surat RT
+          </h3>
+          <p class="text-[11px] text-gray-500">Khusus Otorisasi: Admin atau Pengurus RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-kelola-jenis-surat')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 bg-teal-50/40">
+        <label class="form-label text-xs font-semibold text-gray-700 mb-1.5 block">Tambah Jenis Surat Baru</label>
+        <div class="flex gap-2">
+          <input type="text" id="inp-tambah-jenis-surat" placeholder="Contoh: Surat Izin Keramaian / Keterangan Pindah..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-white" onkeydown="if(event.key==='Enter') tambahJenisSuratBaru()">
+          <button type="button" onclick="tambahJenisSuratBaru()" class="btn btn-primary text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shadow-sm" id="btn-tambah-jenis-surat">
+            <i class="fa fa-plus"></i> Tambah
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body p-4 overflow-y-auto flex-1 space-y-2">
+        <p class="text-xs font-bold text-gray-600 uppercase mb-2">Daftar Jenis Surat Tersedia</p>
+        <div id="list-kelola-jenis-surat-container" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden bg-white">
+          <!-- Render dinamis jenis surat -->
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+        <button type="button" onclick="resetJenisSuratKeDefault()" class="btn btn-sm btn-secondary text-xs text-amber-700 hover:text-amber-900 border border-amber-300 bg-amber-50 cursor-pointer flex items-center gap-1" title="Kembalikan daftar ke jenis surat standar">
+          <i class="fa fa-rotate-left"></i> Reset Standar
+        </button>
+        <button type="button" onclick="closeModal('modal-kelola-jenis-surat')" class="btn btn-secondary text-xs cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pop-Up Pencarian Warga Pemohon (KK & Anggota) -->
+  <div id="modal-cari-warga-surat" style="display: none;" class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+            <i class="fa fa-users text-teal-600"></i>
+            <span>Pilih Pemohon (Kepala / Anggota Keluarga)</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Surat dapat diterbitkan untuk Kepala Keluarga maupun Anggota Keluarga</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-cari-warga-surat')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <!-- Filter Pencarian & Kategori Tab -->
+      <div class="p-4 border-b border-gray-100 bg-white space-y-3">
+        <div class="relative">
+          <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+          <input type="text" id="cari-warga-surat-input" oninput="filterCariWargaSurat()" placeholder="Cari nama warga pemohon, NIK, nomor rumah, atau nama KK..." class="form-input pl-9 text-xs w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" id="tab-surat-warga-semua" onclick="setKategoriWargaSurat('Semua')" class="px-3 py-1 rounded-full font-semibold bg-teal-600 text-white cursor-pointer transition">
+            Semua Warga (<span id="count-surat-semua-warga">0</span>)
+          </button>
+          <button type="button" id="tab-surat-warga-kk" onclick="setKategoriWargaSurat('Kepala Keluarga')" class="px-3 py-1 rounded-full font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+            <i class="fa fa-crown text-amber-500 mr-1"></i> Kepala Keluarga (<span id="count-surat-kk-warga">0</span>)
+          </button>
+          <button type="button" id="tab-surat-warga-anggota" onclick="setKategoriWargaSurat('Anggota Keluarga')" class="px-3 py-1 rounded-full font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+            <i class="fa fa-user-group text-blue-500 mr-1"></i> Anggota Keluarga (<span id="count-surat-anggota-warga">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- List Warga -->
+      <div class="overflow-y-auto p-4 flex-1">
+        <div id="cari-warga-surat-list" class="space-y-2">
+          <div class="text-center py-10 text-gray-400">
+            <div class="spinner mb-2"></div>
+            <p class="text-xs">Memuat data warga...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-cari-warga-surat')" class="btn btn-secondary text-xs cursor-pointer">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>

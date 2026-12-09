@@ -1,0 +1,232 @@
+﻿<div id="page-usulan" class="page-content">
+  <!-- ── HEADER HALAMAN ── -->
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+    <h2 class="text-xl lg:text-2xl font-bold text-gray-800">Usulan & Aspirasi Warga RT</h2>
+    <p class="text-xs sm:text-sm text-gray-500 mt-1">Wadah penyampaian saran, kritik membangun, dan aspirasi perbaikan lingkungan RT</p>
+  </div>
+
+  <!-- ── ACTION TOOLBAR AREA TERSENDIRI DI BAWAH HEADER ── -->
+  <div class="page-action-toolbar bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <button onclick="openModalTambahUsulan()" class="btn btn-primary shadow-sm flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer">
+        <i class="fa fa-comment-dots"></i> Ajukan Usulan / Saran
+      </button>
+      <button onclick="openModalKelolaKategoriUsulan()" class="btn btn-secondary text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-kelola-kategori-usulan">
+        <i class="fa fa-sliders text-indigo-600"></i> Kelola Kategori
+      </button>
+      <button onclick="exportUsulanPDF()" class="btn btn-secondary text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer" id="btn-export-usulan-pdf" title="Ekspor rekapitulasi usulan dan aspirasi warga ke PDF">
+        <i class="fa fa-file-pdf text-rose-600"></i> Ekspor PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistik Ringkasan Usulan & Aspirasi -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+    <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-blue-100 uppercase tracking-wider">Total Usulan</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-usulan-total">0 Usulan</h3>
+        <p class="text-[10px] text-blue-200 mt-0.5">Semua aspirasi warga</p>
+      </div>
+      <i class="fa fa-comments text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-cyan-600 to-teal-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-cyan-100 uppercase tracking-wider">Usulan Baru</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-usulan-baru">0 Baru</h3>
+        <p class="text-[10px] text-cyan-200 mt-0.5">Menunggu respon pengurus</p>
+      </div>
+      <i class="fa fa-inbox text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-amber-100 uppercase tracking-wider">Sedang Diproses</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-usulan-proses">0 Diproses</h3>
+        <p class="text-[10px] text-amber-200 mt-0.5">Dalam tindak lanjut</p>
+      </div>
+      <i class="fa fa-spinner text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+    <div class="bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Telah Selesai</p>
+        <h3 class="text-xl sm:text-2xl font-black text-white mt-1" id="stat-usulan-selesai">0 Selesai</h3>
+        <p class="text-[10px] text-emerald-200 mt-0.5">Sudah terealisasi</p>
+      </div>
+      <i class="fa fa-check-circle text-white/15 absolute -right-2 -bottom-2 text-5xl pointer-events-none"></i>
+    </div>
+  </div>
+
+  <!-- Filter & Pencarian -->
+  <div class="card p-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="relative">
+        <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+        <input type="text" id="filter-usulan-search" oninput="filterUsulan()" placeholder="Cari judul atau isi..." class="form-input pl-9 text-xs">
+      </div>
+      <div>
+        <select id="filter-usulan-kategori" onchange="filterUsulan()" class="form-input text-xs">
+          <option value="Semua">Semua Kategori</option>
+          <option value="Infrastruktur">Infrastruktur</option>
+          <option value="Kebersihan">Kebersihan</option>
+          <option value="Keamanan">Keamanan</option>
+          <option value="Sosial">Sosial</option>
+          <option value="Administrasi">Administrasi</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-usulan-bulan" onchange="filterUsulan()" class="form-input text-xs">
+          <option value="">Semua Bulan</option>
+          <option value="1">01 - Januari</option>
+          <option value="2">02 - Februari</option>
+          <option value="3">03 - Maret</option>
+          <option value="4">04 - April</option>
+          <option value="5">05 - Mei</option>
+          <option value="6">06 - Juni</option>
+          <option value="7">07 - Juli</option>
+          <option value="8">08 - Agustus</option>
+          <option value="9">09 - September</option>
+          <option value="10">10 - Oktober</option>
+          <option value="11">11 - November</option>
+          <option value="12">12 - Desember</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-usulan-tahun" onchange="filterUsulan()" class="form-input text-xs">
+          <option value="">Semua Tahun</option>
+        </select>
+      </div>
+      <div>
+        <select id="filter-usulan-status" onchange="filterUsulan()" class="form-input text-xs">
+          <option value="Semua">Semua Status</option>
+          <option value="Baru">Baru</option>
+          <option value="Diproses">Sedang Diproses</option>
+          <option value="Selesai">Telah Selesai</option>
+          <option value="Ditolak">Ditolak</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid Card Usulan & Aspirasi -->
+  <div id="list-usulan-container" class="space-y-4">
+    <div class="text-center py-12"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Modal Ajukan Usulan Baru -->
+  <div id="modal-usulan" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800">Sampaikan Usulan / Saran</h3>
+        <button onclick="closeModal('modal-usulan')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-3">
+        <div>
+          <label class="form-label">Nama Pengusul <span class="text-xs text-gray-400 font-normal">(Sesuai Akun Pengguna)</span></label>
+          <input type="text" id="form-usulan-nama" readonly class="form-input bg-gray-100 font-semibold text-gray-700 cursor-not-allowed border-gray-300" title="Nama pengusul terisi otomatis dari akun pengguna yang login">
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="form-label mb-0">Kategori Aspirasi <span class="required">*</span></label>
+            <button type="button" id="btn-kelola-kategori-usulan-modal" onclick="openModalKelolaKategoriUsulan()" class="text-xs text-teal-700 hover:text-teal-900 font-semibold flex items-center gap-1 cursor-pointer bg-teal-50 px-2 py-0.5 rounded border border-teal-200" title="Kelola Kategori Aspirasi">
+              <i class="fa fa-cog text-teal-600"></i> Kelola
+            </button>
+          </div>
+          <select id="form-usulan-kategori" class="form-input">
+            <option value="Infrastruktur">Infrastruktur (Jalan, Lampu, Saluran Air)</option>
+            <option value="Kebersihan">Kebersihan & Sampah Lingkungan</option>
+            <option value="Keamanan">Keamanan & Pos Ronda</option>
+            <option value="Sosial">Sosial & Keakraban Warga</option>
+            <option value="Administrasi">Administrasi & Keuangan RT</option>
+            <option value="Lainnya">Lain-Lain</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Judul Usulan <span class="required">*</span></label>
+          <input type="text" id="form-usulan-judul" placeholder="Ringkasan topik usulan" class="form-input font-medium">
+        </div>
+        <div>
+          <label class="form-label">Uraian Detail Saran / Masukan <span class="required">*</span></label>
+          <textarea id="form-usulan-isi" rows="5" placeholder="Jelaskan usulan Anda secara rinci beserta solusinya jika ada..." class="form-input text-sm leading-relaxed"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-usulan')" class="btn btn-secondary">Batal</button>
+        <button onclick="kirimUsulan()" class="btn btn-primary" id="btn-kirim-usulan"><i class="fa fa-paper-plane"></i> Kirim Usulan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Beri Respons Pengurus -->
+  <div id="modal-respons-usulan" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="font-bold text-gray-800">Tanggapi Usulan Warga</h3>
+        <button onclick="closeModal('modal-respons-usulan')" class="text-gray-400 hover:text-gray-600"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body space-y-3">
+        <input type="hidden" id="form-respons-id">
+        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <p class="text-xs text-gray-500 font-medium">Topik Usulan:</p>
+          <h4 class="font-bold text-sm text-gray-800 mt-0.5" id="lbl-respons-judul">-</h4>
+          <p class="text-xs text-gray-600 mt-1 line-clamp-3" id="lbl-respons-isi">-</p>
+        </div>
+        <div>
+          <label class="form-label">Status Tindak Lanjut <span class="required">*</span></label>
+          <select id="form-respons-status" class="form-input">
+            <option value="Diproses">Sedang Diproses / Dibahas di Rapat</option>
+            <option value="Selesai">Telah Selesai / Ditindaklanjuti</option>
+            <option value="Ditolak">Tidak Dapat Dilaksanakan</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Tanggapan Resmi Pengurus RT <span class="required">*</span></label>
+          <textarea id="form-respons-teks" rows="4" placeholder="Tulis tanggapan atau hasil pembahasan rapat pengurus..." class="form-input text-sm"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modal-respons-usulan')" class="btn btn-secondary">Batal</button>
+        <button onclick="simpanResponsUsulan()" class="btn btn-primary" id="btn-save-respons"><i class="fa fa-check"></i> Simpan Tanggapan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Kategori Usulan -->
+  <div id="modal-kelola-kategori-usulan" style="display: none;" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="modal-box bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="modal-header px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-gray-800 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa fa-lightbulb text-teal-600"></i> Kelola Kategori Usulan Warga
+          </h3>
+          <p class="text-[11px] text-gray-500">Khusus Otorisasi: Admin atau Pengurus RT</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-kelola-kategori-usulan')" class="text-gray-400 hover:text-gray-600 cursor-pointer p-1"><i class="fa fa-times text-lg"></i></button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 bg-teal-50/40">
+        <label class="form-label text-xs font-semibold text-gray-700 mb-1.5 block">Tambah Kategori Baru</label>
+        <div class="flex gap-2">
+          <input type="text" id="inp-tambah-kategori-usulan" placeholder="Contoh: Keamanan / Kerja Bakti..." class="form-input flex-1 text-xs border border-gray-300 rounded-lg px-3 py-2 bg-white" onkeydown="if(event.key==='Enter') tambahKategoriUsulanBaru()">
+          <button type="button" onclick="tambahKategoriUsulanBaru()" class="btn btn-primary text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shadow-sm" id="btn-tambah-kategori-usulan">
+            <i class="fa fa-plus"></i> Tambah
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body p-4 overflow-y-auto flex-1 space-y-2">
+        <p class="text-xs font-bold text-gray-600 uppercase mb-2">Daftar Kategori Tersedia</p>
+        <div id="list-kelola-kategori-usulan-container" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden bg-white">
+          <!-- Render dinamis kategori -->
+        </div>
+      </div>
+
+      <div class="modal-footer px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+        <button type="button" onclick="resetKategoriUsulanKeDefault()" class="btn btn-sm btn-secondary text-xs text-amber-700 hover:text-amber-900 border border-amber-300 bg-amber-50 cursor-pointer flex items-center gap-1" title="Kembalikan daftar ke kategori standar">
+          <i class="fa fa-rotate-left"></i> Reset Standar
+        </button>
+        <button type="button" onclick="closeModal('modal-kelola-kategori-usulan')" class="btn btn-secondary text-xs cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+</div>
