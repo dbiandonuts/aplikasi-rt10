@@ -15,18 +15,20 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           TARGET_URL="${SUPABASE_URL:-https://frlshgtwxzohnfulvjoe.supabase.co}"
-          if [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "Error: Secret SUPABASE_ANON_KEY belum diisi di Settings -> Secrets and variables -> Actions."
+          RAW_KEY="${SUPABASE_ANON_KEY:-$SUPABASE_PUBLISHABLE_KEY}"
+          CLEAN_KEY="$(printf '%s' "$RAW_KEY" | tr -d '\r\n"'\'' ')"
+          if [ -z "$CLEAN_KEY" ]; then
+            echo "Error: Secret SUPABASE_ANON_KEY / SUPABASE_PUBLISHABLE_KEY belum diisi di Settings -> Secrets and variables -> Actions."
             exit 1
           fi
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             "${TARGET_URL}/rest/v1/pengaturan?select=Kunci&limit=1" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+            -H "apikey: ${CLEAN_KEY}")
           echo "HTTP Status: $STATUS"
-          if [ "$STATUS" -ne 200 ]; then
+          if [ "$STATUS" != "200" ]; then
             echo "Ping gagal dengan status HTTP $STATUS"
             exit 1
           fi
